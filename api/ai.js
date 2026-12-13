@@ -1,0 +1,105 @@
+// Pebble AI proxy: sends prompts to Google's Gemini API using a key kept on the server.
+// Best free model first, then fallbacks when a model is busy, rate-limited or unavailable.
+const MODELS = {
+  default: ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'],
+  quick: ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'],
+};
+const BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
+const MAX_CHARS = 40000;
+const hits = new Map(); // best-effort per-IP limit (per warm instance)
+
+function limited(ip) {
+  const now = Date.now(), win = 60000, max = 30;
+  const a = (hits.get(ip) || []).filter(t => now - t < win);
+  a.push(now); hits.set(ip, a);
+  if (hits.size > 5000) hits.clear();
+  return a.length > max;
+}
+
+function body(messages, json, tier, withThinking) {
+  const gc = {};
+  if (json) gc.responseMimeType = 'application/json';
+  if (withThinking && tier === 'quick') gc.thinkingConfig = { thinkingLevel: 'low' };
+  return JSON.stringify({
+    contents: messages.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: String(m.content || '') }] })),
+    generationConfig: gc,
+  });
+}
+
+function textOf(j) {
+  const parts = (j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+  return parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('');
+}
+
+async function call(model, key, messages, json, tier, stream) {
+  const url = BASE + model + (stream ? ':streamGenerateContent?alt=sse' : ':generateContent');
+  const headers = { 'Content-Type': 'application/json', 'x-goog-api-key': key };
+  let r = await fetch(url, { method: 'POST', headers, body: body(messages, json, tier, true) });
+  if (r.status === 400) {
+    // Retry once without the thinking setting, in case this model doesn't take it.
+    const t = await r.text();
+    if (/thinking/i.test(t)) r = await fetch(url, { method: 'POST', headers, body: body(messages, json, tier, false) });
+    else return { ok: false, status: 400, detail: t };
+  }
+  return r.ok ? { ok: true, r } : { ok: false, status: r.status, detail: await r.text() };
+}
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') { res.status(405).json({ error: 'Use POST.' }); return; }
+  const origin = req.headers.origin;
+  if (origin && req.headers.host && !origin.endsWith('//' + req.headers.host)) { res.status(403).json({ error: 'Not allowed.' }); return; }
+  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
+  if (limited(ip)) { res.status(429).json({ error: 'Lots of requests just now. Give it a minute and try again.' }); return; }
+
+  const userKey = String(req.headers['x-user-key'] || '').trim();
+  const key = userKey || process.env.GEMINI_API_KEY;
+  if (!key) { res.status(503).json({ error: 'The AI isn’t set up yet: add a free Gemini key in Settings, or ask the owner to add one to the server.' }); return; }
+
+  let b = req.body;
+  if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = null; } }
+  const messages = Array.isArray(b && b.messages) ? b.messages.slice(-24) : null;
+  if (!messages || !messages.length) { res.status(400).json({ error: 'Nothing to send.' }); return; }
+  if (messages.reduce((n, m) => n + String(m.content || '').length, 0) > MAX_CHARS) { res.status(413).json({ error: 'That’s too long. Try a shorter text.' }); return; }
+  const json = !!b.json, stream = !!b.stream, tier = b.tier === 'quick' ? 'quick' : 'default';
+
+  let last = null;
+  for (const model of MODELS[tier]) {
+    let out;
+    try { out = await call(model, key, messages, json, tier, stream); } catch (e) { last = { status: 502, detail: String(e) }; continue; }
+    if (!out.ok) {
+      last = out;
+      if (out.status === 401 || out.status === 403) break; // bad key: no point trying other models
+      continue; // 404 (model gone), 429 (quota), 5xx: try the next model
+    }
+    res.setHeader('x-model', model);
+    res.setHeader('Cache-Control', 'no-store');
+    if (!stream) {
+      const j = await out.r.json();
+      res.status(200).setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.end(textOf(j));
+      return;
+    }
+    res.status(200);
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    const reader = out.r.body.getReader(), dec = new TextDecoder();
+    let buf = '';
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (!line.startsWith('data:')) continue;
+        try { const t = textOf(JSON.parse(line.slice(5))); if (t) res.write(t); } catch {}
+      }
+    }
+    res.end();
+    return;
+  }
+  const s = last && last.status;
+  console.error('gemini failed', s, last && String(last.detail).slice(0, 300));
+  if (s === 401 || s === 403 || (s === 400 && /api key/i.test(String(last.detail)))) { res.status(401).json({ error: 'The Gemini key was refused. Check the key in Settings or on the server.' }); return; }
+  if (s === 429) { res.status(429).json({ error: 'Today’s free AI allowance is used up, or it’s busy. Try again in a bit.' }); return; }
+  res.status(502).json({ error: 'The AI didn’t answer. Try again in a moment.' });
+}
