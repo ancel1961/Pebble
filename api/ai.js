@@ -4,6 +4,7 @@ const MODELS = {
   default: ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'],
   quick: ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'],
 };
+import { verify, access, configured } from './_lib.js';
 const BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
 const MAX_CHARS = 40000;
 const hits = new Map(); // best-effort per-IP limit (per warm instance)
@@ -51,9 +52,14 @@ export default async function handler(req, res) {
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
   if (limited(ip)) { res.status(429).json({ error: 'Lots of requests just now. Give it a minute and try again.' }); return; }
 
-  const userKey = String(req.headers['x-user-key'] || '').trim();
-  const key = userKey || process.env.GEMINI_API_KEY;
-  if (!key) { res.status(503).json({ error: 'The AI isn’t set up yet: add a free Gemini key in Settings, or ask the owner to add one to the server.' }); return; }
+  if (!configured().clerk) { res.status(503).json({ error: 'Pebble is still being set up. Please check back soon.' }); return; }
+  const uid = await verify(req);
+  if (!uid) { res.status(401).json({ error: 'Please sign in to use the AI tools.' }); return; }
+  let acc;
+  try { acc = await access(uid); } catch (e) { console.error('access failed', String(e)); res.status(500).json({ error: 'Couldn’t check your account. Try again in a moment.' }); return; }
+  if (!acc.ok) { res.status(402).json({ error: 'Choose a plan to use the AI tools.', paywall: true }); return; }
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) { res.status(503).json({ error: 'The AI isn’t set up yet. Please check back soon.' }); return; }
 
   let b = req.body;
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = null; } }

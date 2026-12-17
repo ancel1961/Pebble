@@ -277,6 +277,28 @@ body.calm *,body.calm *::before{animation:none!important;transition:none!importa
 .kbd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;align-items:center}
 kbd{font-family:ui-monospace,monospace;background:var(--sand);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:2px 8px;font-size:14px;justify-self:start}
 .needmcp{display:none!important}.has-mcp .needmcp{display:inline-flex!important}
+#gate{position:fixed;inset:0;z-index:50;background:var(--rail);color:var(--rink);overflow:auto;display:grid;place-items:center;padding:24px 16px}
+.gcard{width:min(1040px,100%);display:grid;gap:22px;justify-items:center;text-align:center}
+.gcard .brand{justify-content:center}.gcard .brand b{font-size:30px}
+.gcard h1{font-size:clamp(30px,5vw,48px);color:#fff}
+.gcard p{color:var(--rmute);max-width:56ch}
+.gcard .hint{color:var(--rmute)}
+.gfeat{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;list-style:none;padding:0;margin:0}
+.gfeat li{margin:0;background:#ffffff12;border-radius:99px;padding:6px 14px;font-size:15px}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:100%;align-items:stretch}
+.plan{background:#ffffff0f;border:1.5px solid #ffffff26;border-radius:20px;padding:24px 20px;display:grid;gap:10px;align-content:start;text-align:left;position:relative}
+.plan h3{color:#fff;font-size:20px}
+.plan .price{font-family:Lexend,sans-serif;font-size:40px;font-weight:700;color:#fff;line-height:1}
+.plan .per{color:var(--rmute);font-size:15px}
+.plan ul{color:var(--rink);font-size:15px;padding-left:1.1em;margin:4px 0 8px}
+.plan .btn{width:100%;margin-top:auto}
+.plan.best{background:var(--card);color:var(--ink);border-color:var(--acc);transform:scale(1.04);box-shadow:0 20px 50px -20px #000a}
+.plan.best h3,.plan.best .price{color:var(--ink)}.plan.best .per,.plan.best ul{color:var(--mute)}
+.ribbon{position:absolute;top:-13px;left:20px;background:var(--acc);color:#1d0f0a;font-weight:700;font-size:13px;padding:4px 12px;border-radius:99px}
+.gate-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.gate-actions .btn.ghost{color:var(--rink)}.gate-actions .btn.ghost:hover{background:#ffffff14}
+#gate .linkbtn{color:var(--rink)}
+@media(max-width:760px){.plans{grid-template-columns:minmax(0,1fr)}.plan.best{transform:none;order:-1}}
 @media(max-width:600px){.more{margin-left:0}.bars{gap:3px}.bars div span{font-size:11px}}
 @media(max-width:900px){
  body{grid-template-columns:minmax(0,1fr)}
@@ -311,6 +333,7 @@ kbd{font-family:ui-monospace,monospace;background:var(--sand);border:1px solid v
  <div id="aibar" class="aibar" hidden>The AI helpers work when this page is open on claude.ai and you’re signed in. Your lists, Focus mode and timers work anywhere.</div>
  <main id="main"></main>
 </div>
+<div id="gate" hidden aria-live="polite"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 {
@@ -495,9 +518,9 @@ const base=()=>BASE+(LC!=='en'?` The user's app language is ${LNAME}; if the lan
 function pj(t){t=String(t||'').replace(/```(?:json)?/gi,'');const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));if(a<0||b<a)throw{message:tr('The answer came back in an odd shape. Try again.')};return JSON.parse(t.slice(a,b+1))}
 async function gemini(prompt,{tier,json,onText}){
  const messages=typeof prompt==='string'?[{role:'user',content:prompt}]:prompt;
- const h={'Content-Type':'application/json'};let k='';try{k=localStorage.getItem('pebble.gkey')||''}catch(e){}if(k)h['x-user-key']=k;
+ const h={'Content-Type':'application/json'};const tk=await authToken();if(tk)h.Authorization='Bearer '+tk;
  let r;try{r=await fetch('/api/ai',{method:'POST',headers:h,body:JSON.stringify({messages,tier,json:!!json,stream:!!onText})})}catch(e){throw{code:'unavailable',message:tr('Couldn’t reach the AI. Check your connection and try again.')}}
- if(!r.ok){let m='';try{m=(await r.json()).error||''}catch(e){}throw{code:r.status===429?'rate_limited':'unavailable',message:m||tr('The AI didn’t answer. Try again in a moment.')}}
+ if(!r.ok){let m='';try{m=(await r.json()).error||''}catch(e){}if(r.status===402)gate('paywall');else if(r.status===401)gate('signin');throw{code:r.status===429?'rate_limited':'unavailable',message:m||tr('The AI didn’t answer. Try again in a moment.')}}
  let t='';if(onText&&r.body){const rd=r.body.getReader(),dc=new TextDecoder();for(;;){const{done,value}=await rd.read();if(done)break;t+=dc.decode(value,{stream:true});onText(t)}}else t=await r.text();
  if(!t.trim())throw{message:tr('The AI sent back an empty answer. Try again.')};
  return json?pj(t):t;
@@ -1202,7 +1225,7 @@ html:()=>`${H('Settings','Make Pebble comfortable for you. Changes save straight
 <div class="f"><span class="lab">Font</span>${CH('font',['Atkinson Hyperlegible','Lexend','System font'],S.set.font)}</div>
 <div>${SW('space','Extra spacing','More room between letters, words and lines')}${SW('calm','Calm mode','Softer colours and no movement')}</div></div>
 <div class="card"><h3 style="margin-bottom:6px">Helpers</h3>${SW('emoji','Automatic emoji','Adds a fitting emoji to new tasks')}${SW('smart','Understand dates as I type','“Call the bank friday 3pm” gets a date and time')}${SW('remind','Reminders while Pebble is open','A sound and a message when a timed task is due')}${SW('sound','Sounds','Timer chimes and reminder sounds')}</div>
-${HOSTED?`<div class="card col"><h3>AI</h3><p class="hint">This copy of Pebble runs on Google’s Gemini 4 Hydrogen, their best free model. If the AI says it’s busy or not set up, you can add your own free key from Google AI Studio (aistudio.google.com). It stays on this device and is only sent to Pebble’s own server to reach Gemini.</p><div class="row"><input type="password" id="gkey" placeholder="Paste your Gemini API key" autocomplete="off" aria-label="Gemini API key" style="flex:1 1 16em"><button class="btn sm pri" id="gkeysave" type="button">Save key</button><button class="btn sm ghost" id="gkeyclear" type="button">Remove</button></div><p class="hint" id="gkeystat"></p></div>`:''}
+${HOSTED?`<div class="card col" id="acct"></div>`:''}
 <div class="card col"><h3>Your data</h3><p class="hint">Everything saves to your account automatically. These are for keeping your own copy or moving lists in.</p>
 <div class="row"><button class="btn sm" id="sbak" type="button">${ico('down')}Download a backup</button><button class="btn sm" id="sbakc" type="button">${ico('copy')}Copy backup</button></div>
 <div class="f"><span class="lab">Import</span><p class="hint">A share code, a Markdown or plain checklist, or a Pebble backup.</p><textarea id="simp" rows="3" placeholder="Paste here…" data-nt></textarea><div class="row"><button class="btn sm pri" id="simpgo" type="button">Import</button><label class="btn sm" style="cursor:pointer">Choose a file<input type="file" id="sfile" accept=".json,.md,.txt,.csv" hidden></label></div><div id="simpout"></div></div>
@@ -1215,9 +1238,7 @@ bind(m){
  sel.onchange=()=>{if(sel.value==='other'){$('#sother').hidden=false;$('#slangx').focus();return}setLang(sel.value)};
  $('#slangauto').hidden=v==='auto';$('#slangauto').onclick=()=>setLang('auto');
  $('#slangok').onclick=()=>{const x=$('#slangx').value.trim();if(!x)return need('#slangx',tr('Type a language first.'));setLang('x:'+x.slice(0,40))};
- if(HOSTED){const st=()=>{let k='';try{k=localStorage.getItem('pebble.gkey')||''}catch(e){}$('#gkeystat').textContent=k?tr('Using your own key on this device.'):tr('Using the shared key on the server.')};st();
-  $('#gkeysave').onclick=()=>{const v=$('#gkey').value.trim();if(!v)return need('#gkey',tr('Paste a key first.'));try{localStorage.setItem('pebble.gkey',v)}catch(e){}$('#gkey').value='';st();toast(tr('Key saved on this device'))};
-  $('#gkeyclear').onclick=()=>{try{localStorage.removeItem('pebble.gkey')}catch(e){}st();toast(tr('Key removed'))}}
+ renderAcct();
  const bak=()=>JSON.stringify({...S,hist:{}},null,1);
  $('#sbak').onclick=e=>saveFile('pebble-backup-'+today()+'.json',bak(),e.currentTarget);
  $('#sbakc').onclick=e=>copy(bak(),e.currentTarget);
@@ -1234,6 +1255,76 @@ function checkReminders(){
   if(diff>=0&&diff<6*3600e3&&it.fired!==key){it.fired=key;ch=true;chime();toast(trf('Reminder: {x}',{x:(it.emo?it.emo+' ':'')+it.text}),'#today')}});
  if(ch){saveLocal();clearTimeout(rt);rt=setTimeout(pushRemote,1500)}
 }
+
+/* ---------- accounts and paywall (hosted only) ---------- */
+const AUTH={clerk:null,ok:false,plan:null,until:null,email:'',canManage:false,uid:null};
+const PLANLAB={owner:'Owner (free)',life:'Lifetime',year:'Annual',quarter:'3 months',expired:'Expired',none:'No plan'};
+async function authToken(){try{return AUTH.clerk&&AUTH.clerk.session?(await AUTH.clerk.session.getToken())||'':''}catch(e){return ''}}
+async function api(path,opt={}){const t=await authToken();const h={'Content-Type':'application/json',...(opt.headers||{})};if(t)h.Authorization='Bearer '+t;let r,j={};try{r=await fetch(path,{...opt,headers:h});j=await r.json()}catch(e){r=r||{ok:false,status:0}}return{r,j}}
+const BRAND=`<span class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="19" cy="28" rx="15" ry="12" fill="#ff7350"/><ellipse cx="15" cy="23" rx="8" ry="3.6" fill="#ffffff47"/><ellipse cx="38" cy="34" rx="7" ry="5.6" fill="#e8efec"/><ellipse cx="38.5" cy="18" rx="4.6" ry="3.8" fill="#a9bcc0"/><ellipse cx="29" cy="10" rx="2.6" ry="2.2" fill="#a9bcc0"/></svg><b>Pebble</b></span>`;
+const FEAT=['Break any task into tiny steps','Focus timer','Get unstuck','Brain dump sorter','Day planner','Tone shifter and reader','Call scripts','Explain anything','Fridge chef'];
+function gate(state,msg){
+ if(!HOSTED)return;const g=$('#gate');if(!g)return;
+ if(state==='open'){g.hidden=true;document.body.style.overflow='';return}
+ g.hidden=false;document.body.style.overflow='hidden';
+ const who=AUTH.email?`<p class="hint">${esc(trf('Signed in as {e}',{e:AUTH.email}))} · <button class="linkbtn" data-g="out" type="button">${esc(tr('Sign out'))}</button></p>`:'';
+ let h='';
+ if(state==='loading'||state==='checking')h=`${BRAND}<div class="loader" style="color:var(--rmute)"><span class="peb"><i></i><i></i><i></i></span>${esc(tr(state==='checking'?'Confirming your payment…':'Opening Pebble…'))}</div>`;
+ else if(state==='setup')h=`${BRAND}<h1>${esc(tr('Opening soon'))}</h1><p>${esc(tr('Pebble is getting its finishing touches. Please check back shortly.'))}</p>`;
+ else if(state==='error')h=`${BRAND}<h1>${esc(tr('Something went wrong'))}</h1><p>${esc(msg||tr('Pebble couldn’t load your account. Check your connection and try again.'))}</p><div class="gate-actions"><button class="btn pri" data-g="retry" type="button">${esc(tr('Try again'))}</button></div>${who}`;
+ else if(state==='signin')h=`${BRAND}<h1>${esc(tr('Small tools for when things feel too big'))}</h1><p>${esc(tr('Turn overwhelming jobs into small, doable steps, with a calm AI helper that meets your brain where it is.'))}</p><ul class="gfeat">${FEAT.map(f=>`<li>${esc(tr(f))}</li>`).join('')}</ul><div class="gate-actions"><button class="btn pri" data-g="up" type="button">${esc(tr('Create your account'))}</button><button class="btn ghost" data-g="in" type="button">${esc(tr('Sign in'))}</button></div><p class="hint">${esc(tr('Continue with Google or your email.'))}</p>`;
+ else if(state==='paywall')h=`${BRAND}<h1>${esc(tr(AUTH.plan==='expired'?'Your plan has ended':'Choose your plan'))}</h1><p>${esc(tr('Every tool, unlimited AI help, and all your lists. Cancel a subscription any time.'))}</p>
+<div class="plans">
+<div class="plan"><h3>${esc(tr('3 months'))}</h3><div class="price">$59</div><div class="per">${esc(tr('$19.67 a month, billed every 3 months'))}</div><ul><li>${esc(tr('Everything in Pebble'))}</li><li>${esc(tr('Renews every 3 months'))}</li></ul><button class="btn" data-buy="quarter" type="button">${esc(tr('Choose 3 months'))}</button></div>
+<div class="plan best"><span class="ribbon">${esc(tr('Best value · save 45%'))}</span><h3>${esc(tr('Annual'))}</h3><div class="price">$129</div><div class="per">${esc(tr('$10.75 a month, billed yearly'))}</div><ul><li>${esc(tr('Everything in Pebble'))}</li><li>${esc(tr('A full year for about the price of two 3-month plans'))}</li><li>${esc(tr('Renews yearly'))}</li></ul><button class="btn pri" data-buy="year" type="button">${esc(tr('Choose annual'))}</button></div>
+<div class="plan"><h3>${esc(tr('Lifetime'))}</h3><div class="price">$1,199</div><div class="per">${esc(tr('One payment'))}</div><ul><li>${esc(tr('Everything in Pebble, for good'))}</li><li>${esc(tr('No renewals'))}</li></ul><button class="btn" data-buy="life" type="button">${esc(tr('Choose lifetime'))}</button></div>
+</div><p class="hint">${esc(tr('Secure checkout by Stripe.'))}</p>${who}`;
+ g.innerHTML=`<div class="gcard">${h}</div>`;
+}
+async function refreshAuth(force){
+ const u=AUTH.clerk&&AUTH.clerk.user;
+ if(!u){AUTH.uid=null;AUTH.ok=false;AUTH.email='';gate('signin');renderAcct();return}
+ const sid=new URLSearchParams(location.search).get('paid');
+ if(!force&&!sid&&AUTH.uid===u.id)return;
+ AUTH.uid=u.id;
+ if(sid)gate('checking');
+ const{r,j}=await api('/api/me'+(sid?'?session_id='+encodeURIComponent(sid):''));
+ if(sid||new URLSearchParams(location.search).get('cancelled'))history.replaceState(null,'',location.pathname+location.hash);
+ if(!r.ok){AUTH.uid=null;gate('error',j.error);return}
+ Object.assign(AUTH,{ok:!!j.ok,plan:j.plan,until:j.until,email:j.email||'',canManage:!!j.canManage});
+ if(j.ok){gate('open');if(sid)toast(tr('Welcome to Pebble. You’re all set.'))}else gate('paywall');
+ renderAcct();
+}
+function loadScript(src,pk){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=true;s.crossOrigin='anonymous';s.setAttribute('data-clerk-publishable-key',pk);s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function initAuth(){
+ if(!HOSTED)return;
+ gate('loading');
+ let cfg;try{cfg=await (await fetch('/api/config',{cache:'no-store'})).json()}catch(e){gate('error');return}
+ const pk=cfg.clerkPublishableKey;if(!pk||!cfg.ready||!cfg.ready.clerk){gate('setup');return}
+ try{const fapi=atob(pk.split('_')[2]).replace(/\$$/,'');
+  try{await loadScript(`https://${fapi}/npm/@clerk/clerk-js@5/dist/clerk.browser.js`,pk)}catch(e){await loadScript(`https://cdn.jsdelivr.net/npm/@clerk/clerk-js@5/dist/clerk.browser.js`,pk)}
+  AUTH.clerk=window.Clerk;await AUTH.clerk.load({appearance:{variables:{colorPrimary:'#ff7350',borderRadius:'12px',fontFamily:'"Atkinson Hyperlegible",system-ui,sans-serif'}}});
+ }catch(e){console.error(e);gate('error',tr('Sign-in couldn’t load. Check your connection and try again.'));return}
+ AUTH.clerk.addListener(()=>refreshAuth(false));
+ refreshAuth(true);
+}
+function renderAcct(){
+ const el=$('#acct');if(!el)return;
+ if(!AUTH.email){el.innerHTML=`<h3>${esc(tr('Account'))}</h3><p class="hint">${esc(tr('Not signed in.'))}</p>`;return}
+ const until=AUTH.until?new Date(AUTH.until*1000).toLocaleDateString(loc(),{year:'numeric',month:'long',day:'numeric'}):'';
+ el.innerHTML=`<h3>${esc(tr('Account'))}</h3><p data-nt>${esc(AUTH.email)}</p><p><b>${esc(tr('Plan'))}:</b> ${esc(tr(PLANLAB[AUTH.plan]||AUTH.plan||''))}${until?' · '+esc(trf('renews or ends on {d}',{d:until})):''}</p><div class="row">${AUTH.canManage?`<button class="btn sm" data-g="portal" type="button">${esc(tr('Manage billing'))}</button>`:''}${!AUTH.ok?`<button class="btn sm pri" data-g="plans" type="button">${esc(tr('See plans'))}</button>`:''}<button class="btn sm ghost" data-g="out" type="button">${esc(tr('Sign out'))}</button></div>`;
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-g],[data-buy]');if(!b||!HOSTED)return;
+ const a=b.dataset.g;
+ if(a==='in'){AUTH.clerk&&AUTH.clerk.openSignIn({});return}
+ if(a==='up'){AUTH.clerk&&AUTH.clerk.openSignUp({});return}
+ if(a==='out'){if(AUTH.clerk){await AUTH.clerk.signOut();AUTH.uid=null;AUTH.email='';gate('signin');renderAcct()}return}
+ if(a==='retry'){refreshAuth(true);return}
+ if(a==='plans'){gate('paywall');return}
+ if(a==='portal'){b.disabled=true;const{r,j}=await api('/api/portal',{method:'POST',body:'{}'});b.disabled=false;if(r.ok&&j.url)location.href=j.url;else toast(j.error||tr('Couldn’t open the billing page.'));return}
+ if(b.dataset.buy){const o=b.textContent;b.disabled=true;b.textContent=tr('Opening checkout…');const{r,j}=await api('/api/checkout',{method:'POST',body:JSON.stringify({plan:b.dataset.buy})});if(r.ok&&j.url){location.href=j.url;return}b.disabled=false;b.textContent=o;toast(j.error||tr('Couldn’t open checkout. Try again in a moment.'))}
+});
 
 /* ---------- routing ---------- */
 const GROUPS=[{name:'Plan and do',ids:['todo','today','focus','unstuck','dump','plan','est']},{name:'Words and people',ids:['tone','read','script']},{name:'Think it through',ids:['explain','decide','chef']},{name:'You',ids:['wins','settings']}];
@@ -1291,7 +1382,7 @@ use('dictation').then(d=>{if(!d)return;DICT=d;document.body.classList.add('has-d
  d.onFinal(({text})=>{if(MT){MT.fin+=text+' ';MT.t.value=MT.fin;MT.t.dispatchEvent(new Event('input'))}});
  d.onState(({state})=>{if(state==='idle'&&MT){MT.b.classList.remove('on');MT=null}})}catch(e){}});
 use('tts').then(t=>{if(t){TTS=t;document.body.classList.add('has-tts')}});
-initSync();
+initSync();initAuth();
 setInterval(checkReminders,30000);setTimeout(checkReminders,3000);
 }
 </script>
