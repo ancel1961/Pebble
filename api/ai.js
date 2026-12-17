@@ -4,7 +4,7 @@ const MODELS = {
   default: ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'],
   quick: ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'],
 };
-import { verify, access, configured } from './_lib.js';
+import { verify, access, configured, balance, charge, creditsFor } from './_lib.js';
 const BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
 const MAX_CHARS = 40000;
 const hits = new Map(); // best-effort per-IP limit (per warm instance)
@@ -58,6 +58,9 @@ export default async function handler(req, res) {
   let acc;
   try { acc = await access(uid); } catch (e) { console.error('access failed', String(e)); res.status(500).json({ error: 'Couldn’t check your account. Try again in a moment.' }); return; }
   if (!acc.ok) { res.status(402).json({ error: 'Choose a plan to use the AI tools.', paywall: true }); return; }
+  const bal = balance(acc.plan, acc.user.meta.pebble || {});
+  if (!bal.unlimited && bal.left <= 0) { res.status(402).json({ error: 'You’ve used all your AI credits for now. Add more credits to keep going, or wait for your monthly credits to refill.', credits: true, balance: bal }); return; }
+  const bill = async usage => { try { const b2 = await charge(uid, acc.plan, creditsFor(usage)); if (b2 && !res.headersSent) res.setHeader('x-credits-left', String(b2.left)); return b2; } catch (e) { console.error('charge failed', String(e)); return null; } };
   const key = process.env.GEMINI_API_KEY;
   if (!key) { res.status(503).json({ error: 'The AI isn’t set up yet. Please check back soon.' }); return; }
 
@@ -81,6 +84,7 @@ export default async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
     if (!stream) {
       const j = await out.r.json();
+      await bill(j.usageMetadata);
       res.status(200).setHeader('Content-Type', 'text/plain; charset=utf-8');
       res.end(textOf(j));
       return;
@@ -88,7 +92,7 @@ export default async function handler(req, res) {
     res.status(200);
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     const reader = out.r.body.getReader(), dec = new TextDecoder();
-    let buf = '';
+    let buf = '', usage = null;
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
@@ -97,9 +101,10 @@ export default async function handler(req, res) {
       while ((i = buf.indexOf('\n')) >= 0) {
         const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
         if (!line.startsWith('data:')) continue;
-        try { const t = textOf(JSON.parse(line.slice(5))); if (t) res.write(t); } catch {}
+        try { const c = JSON.parse(line.slice(5)); if (c.usageMetadata) usage = c.usageMetadata; const t = textOf(c); if (t) res.write(t); } catch {}
       }
     }
+    await bill(usage);
     res.end();
     return;
   }

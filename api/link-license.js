@@ -1,5 +1,5 @@
 // Links a Gumroad purchase to the signed-in account using the license key from the receipt.
-import { verify, getUser, saveMeta, json, sameOrigin, PLANS, product, gumroadVerify, purchaseActive } from './_lib.js';
+import { verify, getUser, saveMeta, json, sameOrigin, PLANS, product, gumroadVerify, purchaseActive, PACKS, packProduct, addPack } from './_lib.js';
 export default async function handler(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'Use POST.' });
   if (!sameOrigin(req)) return json(res, 403, { error: 'Not allowed.' });
@@ -22,6 +22,17 @@ export default async function handler(req, res) {
       const now = Math.floor(Date.now() / 1000);
       await saveMeta(uid, { ...u.meta, pebble: { ...m, license: { key, plan, active: true, cancelled: !!peek.purchase.subscription_cancelled_at, checkedAt: now, linkedAt: now, saleId: peek.purchase.sale_id || peek.purchase.id || '' } } });
       return json(res, 200, { ok: true, plan });
+    }
+    for (const pk of Object.keys(PACKS)) {
+      if (!packProduct(pk)) continue;
+      const peek = await gumroadVerify(packProduct(pk), key, false);
+      if (!peek) continue;
+      if (!purchaseActive('life', peek.purchase)) return json(res, 400, { error: 'That purchase was refunded or disputed.' });
+      if ((m.ai && Array.isArray(m.ai.packs) && m.ai.packs.includes(key))) return json(res, 200, { ok: true, pack: pk });
+      if (peek.uses >= 1) return json(res, 409, { error: 'Those credits were already added to a Pebble account.' });
+      await gumroadVerify(packProduct(pk), key, true);
+      await saveMeta(uid, { ...u.meta, pebble: addPack(m, key, pk) });
+      return json(res, 200, { ok: true, pack: pk, credits: PACKS[pk].credits });
     }
     return json(res, 404, { error: 'That license key wasn’t found. Check you copied all of it from your Gumroad receipt.' });
   } catch (e) {

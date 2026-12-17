@@ -20,6 +20,15 @@ How access is granted:
 4. Every 12 hours Pebble re-checks each subscription with Gumroad. Renewals keep access; cancelled subscriptions keep access until the paid period ends; failed renewals, refunds and chargebacks end it.
 5. Each license key can be linked to one Pebble account.
 
+### AI credits
+
+Customers pay for their own AI use. 1 credit = 1 cent of real Gemini cost (Gemini 4 Hydrogen paid tier: $1.50 per million input tokens, $7.50 per million output and thinking tokens; set `AI_RATE_IN` and `AI_RATE_OUT` if Google changes prices). A typical answer uses 1 to 2 credits.
+
+- Every plan includes 300 credits a month (about $3 of AI cost); the free trial includes 50. Monthly credits don't roll over.
+- Extra packs never expire: 500 credits for $15 (3x cost) and 2,000 for $49 (2.45x cost). They're used after the monthly credits run out.
+- The owner is never charged. When credits run out, the AI tools pause and offer a top-up.
+- Pack products: `GUMROAD_PACK500_ID`, `GUMROAD_PACK500_URL`, `GUMROAD_PACK2000_ID`, `GUMROAD_PACK2000_URL`.
+
 ### Gumroad setup (about 15 minutes)
 
 1. Make a free account at gumroad.com and add your payout details there.
