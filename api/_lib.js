@@ -1,20 +1,20 @@
-// Shared helpers: Clerk sign-in checks, plan storage on the Clerk user, and Stripe calls.
+// Shared helpers: Clerk sign-in checks, plan storage on the Clerk user, and Gumroad license checks.
 // No SDKs: plain fetch and Node crypto, so nothing needs installing.
 import crypto from 'node:crypto';
 
 export const PLANS = {
-  quarter: { name: '3 months', usd: 59, days: 90 },
-  year: { name: 'Annual', usd: 129, days: 365, trialDays: 3 },
-  life: { name: 'Lifetime', usd: 1199 },
+  quarter: { name: '3 months', usd: 59, env: 'QUARTER' },
+  year: { name: 'Annual', usd: 129, env: 'YEAR', trialDays: 3 },
+  life: { name: 'Lifetime', usd: 1199, env: 'LIFE' },
 };
-export const USDC = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'; // native USDC on Base (Circle)
-export const CHAIN_ID = 8453;
-export const RPC = () => process.env.BASE_RPC_URL || 'https://mainnet.base.org';
-export const WALLET = () => { const w = String(process.env.CRYPTO_WALLET || '').trim().toLowerCase(); return /^0x[0-9a-f]{40}$/.test(w) ? w : ''; };
+// Gumroad product ids and checkout links for each plan, set in Vercel.
+export const product = k => String(process.env['GUMROAD_' + PLANS[k].env + '_ID'] || '').trim();
+export const checkoutUrl = k => String(process.env['GUMROAD_' + PLANS[k].env + '_URL'] || '').trim();
+export const gumroadReady = () => Object.keys(PLANS).every(k => product(k) && /^https:\/\//.test(checkoutUrl(k)));
 
 const CLERK_SECRET = () => process.env.CLERK_SECRET_KEY || '';
 export const CLERK_PK = () => process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || process.env.CLERK_PUBLISHABLE_KEY || '';
-export const configured = () => ({ clerk: !!(CLERK_SECRET() && CLERK_PK()), wallet: !!WALLET() });
+export const configured = () => ({ clerk: !!(CLERK_SECRET() && CLERK_PK()), payments: gumroadReady() });
 
 let jwks = null, jwksAt = 0;
 async function getJwks() {
@@ -59,25 +59,49 @@ export async function saveMeta(id, meta) {
   await clerk('/users/' + encodeURIComponent(id) + '/metadata', { method: 'PATCH', body: JSON.stringify({ private_metadata: meta }) });
 }
 
-export async function rpc(method, params) {
-  const r = await fetch(RPC(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
-  const j = await r.json();
-  if (j.error) throw new Error('rpc ' + (j.error.message || j.error.code));
-  return j.result;
+// Asks Gumroad about a license key. Returns the purchase, or null if the key isn't valid for that product.
+export async function gumroadVerify(productId, key, increment) {
+  const r = await fetch('https://api.gumroad.com/v2/licenses/verify', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ product_id: productId, license_key: key, increment_uses_count: increment ? 'true' : 'false' }).toString() });
+  let j = {}; try { j = await r.json(); } catch {}
+  if (r.status >= 500) throw new Error('gumroad ' + r.status);
+  return j && j.success ? { purchase: j.purchase || {}, uses: j.uses || 0 } : null;
+}
+// A purchase gives access unless it was refunded or disputed, or (for memberships) has ended or failed to renew.
+export function purchaseActive(plan, p) {
+  if (!p || p.refunded || p.chargebacked || p.disputed) return false;
+  if (plan === 'life') return true;
+  return !p.subscription_ended_at && !p.subscription_failed_at;
+}
+export async function findUserByEmail(email) {
+  const list = await clerk('/users?limit=2&email_address=' + encodeURIComponent(email));
+  return Array.isArray(list) && list.length ? list[0].id : null;
 }
 
 export const isOwner = email => !!email && String(process.env.OWNER_EMAILS || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean).includes(email);
 
-// Works out whether this user can use Pebble right now.
+// Works out whether this user can use Pebble right now. Subscriptions are re-checked with Gumroad every 12 hours,
+// so renewals keep access going and cancellations, failed payments and refunds end it.
 export async function access(userId) {
   const u = await getUser(userId);
   const m = u.meta.pebble || {};
   const base = { email: u.email, user: u, trialUsed: !!m.trialUsed };
   if (isOwner(u.email)) return { ok: true, plan: 'owner', ...base };
   const now = Math.floor(Date.now() / 1000);
-  if (m.plan === 'life') return { ok: true, plan: 'life', ...base };
-  if ((m.plan === 'quarter' || m.plan === 'year' || m.plan === 'trial') && m.until > now) return { ok: true, plan: m.plan, until: m.until, ...base };
-  return { ok: false, plan: m.plan ? 'expired' : 'none', lastPlan: m.plan || null, ...base };
+  const lic = m.license;
+  if (lic && PLANS[lic.plan] && product(lic.plan)) {
+    let active = lic.active, cancelled = lic.cancelled;
+    if (!lic.checkedAt || now - lic.checkedAt > 43200) {
+      try {
+        const v = await gumroadVerify(product(lic.plan), lic.key, false);
+        active = !!(v && purchaseActive(lic.plan, v.purchase));
+        cancelled = !!(v && v.purchase.subscription_cancelled_at);
+        await saveMeta(u.id, { ...u.meta, pebble: { ...m, license: { ...lic, active, cancelled, checkedAt: now } } });
+      } catch (e) { console.error('gumroad check failed', String(e)); }
+    }
+    if (active) return { ok: true, plan: lic.plan, cancelled: !!cancelled, ...base };
+  }
+  if (m.plan === 'trial' && m.until > now) return { ok: true, plan: 'trial', until: m.until, ...base };
+  return { ok: false, plan: (lic || m.trialUsed) ? 'expired' : 'none', lastPlan: lic ? lic.plan : (m.trialUsed ? 'trial' : null), ...base };
 }
 
 export function json(res, code, obj) { res.status(code).setHeader('Cache-Control', 'no-store'); res.json(obj); }

@@ -11,7 +11,7 @@ export default async function handler(req, res) {
     const m = u.meta.pebble || {};
     if (m.trialUsed) return json(res, 409, { error: 'You’ve already used your free trial.' });
     const now = Math.floor(Date.now() / 1000);
-    if ((m.plan === 'life') || ((m.plan === 'quarter' || m.plan === 'year') && m.until > now)) return json(res, 409, { error: 'You already have a plan.' });
+    if (m.license && m.license.active) return json(res, 409, { error: 'You already have a plan.' });
     const p = { ...m, plan: 'trial', until: now + PLANS.year.trialDays * 86400, trialUsed: true, trialStarted: now };
     await saveMeta(uid, { ...u.meta, pebble: p });
     return json(res, 200, { ok: true, until: p.until });
