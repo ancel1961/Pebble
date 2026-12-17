@@ -298,6 +298,19 @@ kbd{font-family:ui-monospace,monospace;background:var(--sand);border:1px solid v
 .gate-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .gate-actions .btn.ghost{color:var(--rink)}.gate-actions .btn.ghost:hover{background:#ffffff14}
 #gate .linkbtn{color:var(--rink)}
+
+.pay{background:var(--card);color:var(--ink);border-radius:20px;padding:clamp(18px,3vw,28px);display:grid;gap:14px;width:min(620px,100%);text-align:left}
+.pay h2{font-size:26px;color:var(--ink)}
+.pay .lab{color:var(--ink)}
+.pay p,.pay .hint{color:var(--mute)}
+.pay .warnbox{color:var(--ink)}
+.pay .codebox{font-size:15px;color:var(--ink);background:var(--sand)}
+.pay .amt{font-family:Lexend,sans-serif;font-size:30px;font-weight:700}
+.payrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.payrow .codebox{flex:1 1 16em}
+.qr{display:grid;place-items:center;background:#fff;border-radius:14px;padding:12px;justify-self:center}
+.warnbox{background:color-mix(in srgb,var(--warn) 14%,transparent);border-radius:12px;padding:12px 14px;font-size:15px}
+.trialbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 @media(max-width:760px){.plans{grid-template-columns:minmax(0,1fr)}.plan.best{transform:none;order:-1}}
 @media(max-width:600px){.more{margin-left:0}.bars{gap:3px}.bars div span{font-size:11px}}
 @media(max-width:900px){
@@ -1257,8 +1270,8 @@ function checkReminders(){
 }
 
 /* ---------- accounts and paywall (hosted only) ---------- */
-const AUTH={clerk:null,ok:false,plan:null,until:null,email:'',canManage:false,uid:null};
-const PLANLAB={owner:'Owner (free)',life:'Lifetime',year:'Annual',quarter:'3 months',expired:'Expired',none:'No plan'};
+const AUTH={clerk:null,ok:false,plan:null,until:null,email:'',uid:null,trialUsed:false,lastPlan:null};
+const PLANLAB={owner:'Owner (free)',life:'Lifetime',year:'Annual',quarter:'3 months',trial:'Free trial (annual)',expired:'Expired',none:'No plan'};
 async function authToken(){try{return AUTH.clerk&&AUTH.clerk.session?(await AUTH.clerk.session.getToken())||'':''}catch(e){return ''}}
 async function api(path,opt={}){const t=await authToken();const h={'Content-Type':'application/json',...(opt.headers||{})};if(t)h.Authorization='Bearer '+t;let r,j={};try{r=await fetch(path,{...opt,headers:h});j=await r.json()}catch(e){r=r||{ok:false,status:0}}return{r,j}}
 const BRAND=`<span class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="19" cy="28" rx="15" ry="12" fill="#ff7350"/><ellipse cx="15" cy="23" rx="8" ry="3.6" fill="#ffffff47"/><ellipse cx="38" cy="34" rx="7" ry="5.6" fill="#e8efec"/><ellipse cx="38.5" cy="18" rx="4.6" ry="3.8" fill="#a9bcc0"/><ellipse cx="29" cy="10" rx="2.6" ry="2.2" fill="#a9bcc0"/></svg><b>Pebble</b></span>`;
@@ -1273,28 +1286,39 @@ function gate(state,msg){
  else if(state==='setup')h=`${BRAND}<h1>${esc(tr('Opening soon'))}</h1><p>${esc(tr('Pebble is getting its finishing touches. Please check back shortly.'))}</p>`;
  else if(state==='error')h=`${BRAND}<h1>${esc(tr('Something went wrong'))}</h1><p>${esc(msg||tr('Pebble couldn’t load your account. Check your connection and try again.'))}</p><div class="gate-actions"><button class="btn pri" data-g="retry" type="button">${esc(tr('Try again'))}</button></div>${who}`;
  else if(state==='signin')h=`${BRAND}<h1>${esc(tr('Small tools for when things feel too big'))}</h1><p>${esc(tr('Turn overwhelming jobs into small, doable steps, with a calm AI helper that meets your brain where it is.'))}</p><ul class="gfeat">${FEAT.map(f=>`<li>${esc(tr(f))}</li>`).join('')}</ul><div class="gate-actions"><button class="btn pri" data-g="up" type="button">${esc(tr('Create your account'))}</button><button class="btn ghost" data-g="in" type="button">${esc(tr('Sign in'))}</button></div><p class="hint">${esc(tr('Continue with Google or your email.'))}</p>`;
- else if(state==='paywall')h=`${BRAND}<h1>${esc(tr(AUTH.plan==='expired'?'Your plan has ended':'Choose your plan'))}</h1><p>${esc(tr('Every tool, unlimited AI help, and all your lists. Cancel a subscription any time.'))}</p>
+ else if(state==='paywall'){const tr0=!AUTH.trialUsed;h=`${BRAND}<h1>${esc(tr(AUTH.plan==='expired'?(AUTH.lastPlan==='trial'?'Your free trial has ended':'Your plan has ended'):'Choose your plan'))}</h1><p>${esc(tr('Every tool, unlimited AI help, and all your lists.'))}</p>
 <div class="plans">
-<div class="plan"><h3>${esc(tr('3 months'))}</h3><div class="price">$59</div><div class="per">${esc(tr('$19.67 a month, billed every 3 months'))}</div><ul><li>${esc(tr('Everything in Pebble'))}</li><li>${esc(tr('Renews every 3 months'))}</li></ul><button class="btn" data-buy="quarter" type="button">${esc(tr('Choose 3 months'))}</button></div>
-<div class="plan best"><span class="ribbon">${esc(tr('Best value · save 45%'))}</span><h3>${esc(tr('Annual'))}</h3><div class="price">$129</div><div class="per">${esc(tr('$10.75 a month, billed yearly'))}</div><ul><li>${esc(tr('Everything in Pebble'))}</li><li>${esc(tr('A full year for about the price of two 3-month plans'))}</li><li>${esc(tr('Renews yearly'))}</li></ul><button class="btn pri" data-buy="year" type="button">${esc(tr('Choose annual'))}</button></div>
-<div class="plan"><h3>${esc(tr('Lifetime'))}</h3><div class="price">$1,199</div><div class="per">${esc(tr('One payment'))}</div><ul><li>${esc(tr('Everything in Pebble, for good'))}</li><li>${esc(tr('No renewals'))}</li></ul><button class="btn" data-buy="life" type="button">${esc(tr('Choose lifetime'))}</button></div>
-</div><p class="hint">${esc(tr('Secure checkout by Stripe.'))}</p>${who}`;
+<div class="plan"><h3>${esc(tr('3 months'))}</h3><div class="price">$59</div><div class="per">${esc(tr('$19.67 a month'))}</div><ul><li>${esc(tr('Everything in Pebble'))}</li><li>${esc(tr('90 days of access'))}</li></ul><button class="btn" data-buy="quarter" type="button">${esc(tr('Choose 3 months'))}</button></div>
+<div class="plan best"><span class="ribbon">${esc(tr(tr0?'Best value · 3 days free':'Best value · save 45%'))}</span><h3>${esc(tr('Annual'))}</h3><div class="price">$129</div><div class="per">${esc(tr('$10.75 a month'))}</div><ul>${tr0?`<li><b>${esc(tr('Try it free for 3 days, no payment needed'))}</b></li>`:''}<li>${esc(tr('Everything in Pebble for a full year'))}</li><li>${esc(tr('About the price of two 3-month plans'))}</li></ul>${tr0?`<button class="btn pri" data-g="trial" type="button">${esc(tr('Start 3-day free trial'))}</button><button class="btn ghost" data-buy="year" type="button" style="color:var(--ink)">${esc(tr('Or pay now'))}</button>`:`<button class="btn pri" data-buy="year" type="button">${esc(tr('Choose annual'))}</button>`}</div>
+<div class="plan"><h3>${esc(tr('Lifetime'))}</h3><div class="price">$1,199</div><div class="per">${esc(tr('One payment'))}</div><ul><li>${esc(tr('Everything in Pebble, for good'))}</li><li>${esc(tr('Never pay again'))}</li></ul><button class="btn" data-buy="life" type="button">${esc(tr('Choose lifetime'))}</button></div>
+</div><p class="hint">${esc(tr('Pay with USDC on the Base network. No card or bank details needed.'))}</p>${who}`}
+ else if(state==='pay'){const v=msg;CLIP.set('payaddr',v.wallet);CLIP.set('payamt',v.amount);h=`${BRAND}<div class="pay"><h2>${esc(trf('Pay for {p}',{p:tr(v.name)}))}</h2>
+<div class="warnbox"><b>${esc(tr('Only send USDC on the Base network.'))}</b> ${esc(tr('Any other coin or network will be lost and can’t be refunded.'))}</div>
+<div><span class="lab">${esc(tr('Send exactly'))}</span><div class="payrow"><span class="amt" data-nt>${esc(v.amount)} USDC</span><button class="btn sm" data-clip="payamt" type="button">${ico('copy')}${esc(tr('Copy amount'))}</button></div><p class="hint">${esc(trf('That’s ${u}. The extra digits at the end match the payment to your account, so please send the exact number.',{u:v.usd}))}</p></div>
+<div><span class="lab">${esc(tr('To this Base address'))}</span><div class="payrow"><div class="codebox" data-nt>${esc(v.wallet)}</div><button class="btn sm" data-clip="payaddr" type="button">${ico('copy')}${esc(tr('Copy address'))}</button></div></div>
+<div class="qr" id="qr" aria-label="${esc(tr('QR code for your wallet app'))}"></div>
+<div class="payrow"><a class="btn" href="${esc(v.link)}">${esc(tr('Open in my wallet app'))}</a><span class="hint">${esc(tr('Works with Coinbase Wallet, MetaMask and others.'))}</span></div>
+<div class="f"><label class="lab" for="txin">${esc(tr('After you’ve sent it, paste the transaction ID or BaseScan link'))}</label><input type="text" id="txin" placeholder="0x…" autocomplete="off" data-nt><button class="btn pri" data-g="verify" type="button">${esc(tr('Confirm my payment'))}</button><p class="hint" id="payerr" role="alert"></p></div>
+<button class="linkbtn" data-g="plans" type="button" style="color:var(--accd);justify-self:start">${esc(tr('Back to plans'))}</button></div>${who}`}
  g.innerHTML=`<div class="gcard">${h}</div>`;
+ if(state==='pay')drawQR(msg.link);
 }
+function drawQR(text){const el=$('#qr');if(!el)return;const go=()=>{try{el.innerHTML='';new window.QRCode(el,{text,width:180,height:180,correctLevel:window.QRCode.CorrectLevel.M})}catch(e){el.remove()}};if(window.QRCode)return go();const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=go;sc.onerror=()=>el.remove();document.head.appendChild(sc)}
 async function refreshAuth(force){
  const u=AUTH.clerk&&AUTH.clerk.user;
- if(!u){AUTH.uid=null;AUTH.ok=false;AUTH.email='';gate('signin');renderAcct();return}
- const sid=new URLSearchParams(location.search).get('paid');
- if(!force&&!sid&&AUTH.uid===u.id)return;
+ if(!u){AUTH.uid=null;AUTH.ok=false;AUTH.email='';gate('signin');renderAcct();trialBar();return}
+ if(!force&&AUTH.uid===u.id)return;
  AUTH.uid=u.id;
- if(sid)gate('checking');
- const{r,j}=await api('/api/me'+(sid?'?session_id='+encodeURIComponent(sid):''));
- if(sid||new URLSearchParams(location.search).get('cancelled'))history.replaceState(null,'',location.pathname+location.hash);
+ const{r,j}=await api('/api/me');
  if(!r.ok){AUTH.uid=null;gate('error',j.error);return}
- Object.assign(AUTH,{ok:!!j.ok,plan:j.plan,until:j.until,email:j.email||'',canManage:!!j.canManage});
- if(j.ok){gate('open');if(sid)toast(tr('Welcome to Pebble. You’re all set.'))}else gate('paywall');
- renderAcct();
+ Object.assign(AUTH,{ok:!!j.ok,plan:j.plan,until:j.until,email:j.email||'',trialUsed:!!j.trialUsed,lastPlan:j.lastPlan||null});
+ if(j.ok)gate('open');else gate('paywall');
+ renderAcct();trialBar();
 }
+function trialBar(){const b=$('#aibar');if(!b||!HOSTED)return;
+ if(AUTH.ok&&AUTH.plan==='trial'&&AUTH.until){const d=Math.max(0,Math.ceil((AUTH.until*1000-Date.now())/864e5));b.hidden=false;b.innerHTML=`<div class="trialbar"><span>${esc(trf('Free trial: {n} days left. Keep everything with the annual plan.',{n:d}))}</span><button class="btn sm pri" data-buy="year" type="button">${esc(tr('Choose annual'))}</button></div>`}
+ else if(AUTH.ok&&(AUTH.plan==='quarter'||AUTH.plan==='year')&&AUTH.until&&AUTH.until*1000-Date.now()<7*864e5){b.hidden=false;b.innerHTML=`<div class="trialbar"><span>${esc(trf('Your plan ends on {d}. Plans don’t renew by themselves.',{d:new Date(AUTH.until*1000).toLocaleDateString(loc(),{month:'long',day:'numeric'})}))}</span><button class="btn sm pri" data-g="plans" type="button">${esc(tr('Renew'))}</button></div>`}
+ else b.hidden=true}
 function loadScript(src,pk){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=true;s.crossOrigin='anonymous';s.setAttribute('data-clerk-publishable-key',pk);s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 async function initAuth(){
  if(!HOSTED)return;
@@ -1312,7 +1336,7 @@ function renderAcct(){
  const el=$('#acct');if(!el)return;
  if(!AUTH.email){el.innerHTML=`<h3>${esc(tr('Account'))}</h3><p class="hint">${esc(tr('Not signed in.'))}</p>`;return}
  const until=AUTH.until?new Date(AUTH.until*1000).toLocaleDateString(loc(),{year:'numeric',month:'long',day:'numeric'}):'';
- el.innerHTML=`<h3>${esc(tr('Account'))}</h3><p data-nt>${esc(AUTH.email)}</p><p><b>${esc(tr('Plan'))}:</b> ${esc(tr(PLANLAB[AUTH.plan]||AUTH.plan||''))}${until?' · '+esc(trf('renews or ends on {d}',{d:until})):''}</p><div class="row">${AUTH.canManage?`<button class="btn sm" data-g="portal" type="button">${esc(tr('Manage billing'))}</button>`:''}${!AUTH.ok?`<button class="btn sm pri" data-g="plans" type="button">${esc(tr('See plans'))}</button>`:''}<button class="btn sm ghost" data-g="out" type="button">${esc(tr('Sign out'))}</button></div>`;
+ el.innerHTML=`<h3>${esc(tr('Account'))}</h3><p data-nt>${esc(AUTH.email)}</p><p><b>${esc(tr('Plan'))}:</b> ${esc(tr(PLANLAB[AUTH.plan]||AUTH.plan||''))}${until?' · '+esc(trf('access until {d}',{d:until})):''}</p><div class="row">${AUTH.ok&&AUTH.plan!=='owner'&&AUTH.plan!=='life'?`<button class="btn sm" data-g="plans" type="button">${esc(tr(AUTH.plan==='trial'?'Choose a plan':'Extend or upgrade'))}</button>`:''}${!AUTH.ok?`<button class="btn sm pri" data-g="plans" type="button">${esc(tr('See plans'))}</button>`:''}<button class="btn sm ghost" data-g="out" type="button">${esc(tr('Sign out'))}</button></div>`;
 }
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-g],[data-buy]');if(!b||!HOSTED)return;
@@ -1322,8 +1346,9 @@ document.addEventListener('click',async e=>{
  if(a==='out'){if(AUTH.clerk){await AUTH.clerk.signOut();AUTH.uid=null;AUTH.email='';gate('signin');renderAcct()}return}
  if(a==='retry'){refreshAuth(true);return}
  if(a==='plans'){gate('paywall');return}
- if(a==='portal'){b.disabled=true;const{r,j}=await api('/api/portal',{method:'POST',body:'{}'});b.disabled=false;if(r.ok&&j.url)location.href=j.url;else toast(j.error||tr('Couldn’t open the billing page.'));return}
- if(b.dataset.buy){const o=b.textContent;b.disabled=true;b.textContent=tr('Opening checkout…');const{r,j}=await api('/api/checkout',{method:'POST',body:JSON.stringify({plan:b.dataset.buy})});if(r.ok&&j.url){location.href=j.url;return}b.disabled=false;b.textContent=o;toast(j.error||tr('Couldn’t open checkout. Try again in a moment.'))}
+ if(a==='trial'){b.disabled=true;b.textContent=tr('Starting your trial…');const{r,j}=await api('/api/trial',{method:'POST',body:'{}'});if(r.ok){toast(tr('Your 3-day free trial has started. Enjoy Pebble.'));refreshAuth(true)}else{toast(j.error||tr('Couldn’t start your trial.'));refreshAuth(true)}return}
+ if(a==='verify'){const v=($('#txin')||{}).value||'';const er=$('#payerr');b.disabled=true;b.textContent=tr('Checking the blockchain…');const{r,j}=await api('/api/verify-payment',{method:'POST',body:JSON.stringify({tx:v})});b.disabled=false;b.textContent=tr('Confirm my payment');if(r.ok){toast(tr('Payment confirmed. Thank you, and welcome to Pebble.'));refreshAuth(true)}else if(er)er.textContent=j.error||tr('Couldn’t confirm that payment.');return}
+ if(b.dataset.buy){const o=b.textContent;b.disabled=true;b.textContent=tr('Getting payment details…');const{r,j}=await api('/api/invoice',{method:'POST',body:JSON.stringify({plan:b.dataset.buy})});b.disabled=false;b.textContent=o;if(r.ok)gate('pay',j);else toast(j.error||tr('Couldn’t get payment details. Try again in a moment.'))}
 });
 
 /* ---------- routing ---------- */

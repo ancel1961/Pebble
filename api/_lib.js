@@ -3,15 +3,18 @@
 import crypto from 'node:crypto';
 
 export const PLANS = {
-  quarter: { name: 'Pebble · 3 months', amount: 5900, interval: 'month', count: 3 },
-  year: { name: 'Pebble · 1 year', amount: 12900, interval: 'year', count: 1 },
-  life: { name: 'Pebble · Lifetime', amount: 119900 },
+  quarter: { name: '3 months', usd: 59, days: 90 },
+  year: { name: 'Annual', usd: 129, days: 365, trialDays: 3 },
+  life: { name: 'Lifetime', usd: 1199 },
 };
+export const USDC = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'; // native USDC on Base (Circle)
+export const CHAIN_ID = 8453;
+export const RPC = () => process.env.BASE_RPC_URL || 'https://mainnet.base.org';
+export const WALLET = () => { const w = String(process.env.CRYPTO_WALLET || '').trim().toLowerCase(); return /^0x[0-9a-f]{40}$/.test(w) ? w : ''; };
 
 const CLERK_SECRET = () => process.env.CLERK_SECRET_KEY || '';
 export const CLERK_PK = () => process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || process.env.CLERK_PUBLISHABLE_KEY || '';
-const STRIPE_KEY = () => process.env.STRIPE_SECRET_KEY || '';
-export const configured = () => ({ clerk: !!(CLERK_SECRET() && CLERK_PK()), stripe: !!STRIPE_KEY() });
+export const configured = () => ({ clerk: !!(CLERK_SECRET() && CLERK_PK()), wallet: !!WALLET() });
 
 let jwks = null, jwksAt = 0;
 async function getJwks() {
@@ -56,38 +59,25 @@ export async function saveMeta(id, meta) {
   await clerk('/users/' + encodeURIComponent(id) + '/metadata', { method: 'PATCH', body: JSON.stringify({ private_metadata: meta }) });
 }
 
-export async function stripe(path, params, method) {
-  const opt = { method: method || (params ? 'POST' : 'GET'), headers: { Authorization: 'Bearer ' + STRIPE_KEY() } };
-  if (params) { opt.headers['Content-Type'] = 'application/x-www-form-urlencoded'; opt.body = new URLSearchParams(params).toString(); }
-  const r = await fetch('https://api.stripe.com/v1' + path, opt);
+export async function rpc(method, params) {
+  const r = await fetch(RPC(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
   const j = await r.json();
-  if (!r.ok) throw new Error('stripe ' + r.status + ' ' + (j.error && j.error.message || ''));
-  return j;
+  if (j.error) throw new Error('rpc ' + (j.error.message || j.error.code));
+  return j.result;
 }
-export const periodEnd = s => (s && (s.current_period_end || (s.items && s.items.data && s.items.data[0] && s.items.data[0].current_period_end))) || 0;
 
 export const isOwner = email => !!email && String(process.env.OWNER_EMAILS || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean).includes(email);
 
-// Works out whether this user can use Pebble right now, refreshing from Stripe when a period has ended.
+// Works out whether this user can use Pebble right now.
 export async function access(userId) {
   const u = await getUser(userId);
-  if (isOwner(u.email)) return { ok: true, plan: 'owner', email: u.email, user: u };
   const m = u.meta.pebble || {};
+  const base = { email: u.email, user: u, trialUsed: !!m.trialUsed };
+  if (isOwner(u.email)) return { ok: true, plan: 'owner', ...base };
   const now = Math.floor(Date.now() / 1000);
-  if (m.plan === 'life') return { ok: true, plan: 'life', email: u.email, user: u };
-  if ((m.plan === 'quarter' || m.plan === 'year') && m.until > now) return { ok: true, plan: m.plan, until: m.until, email: u.email, user: u };
-  if ((m.plan === 'quarter' || m.plan === 'year') && m.sub && STRIPE_KEY()) {
-    try {
-      const s = await stripe('/subscriptions/' + encodeURIComponent(m.sub));
-      const end = periodEnd(s);
-      if ((s.status === 'active' || s.status === 'trialing' || s.status === 'past_due') && end > now) {
-        const nm = { ...m, until: end };
-        await saveMeta(u.id, { ...u.meta, pebble: nm });
-        return { ok: true, plan: m.plan, until: end, email: u.email, user: u };
-      }
-    } catch (e) { console.error('refresh failed', String(e)); }
-  }
-  return { ok: false, plan: m.plan ? 'expired' : 'none', email: u.email, user: u, customer: m.customer };
+  if (m.plan === 'life') return { ok: true, plan: 'life', ...base };
+  if ((m.plan === 'quarter' || m.plan === 'year' || m.plan === 'trial') && m.until > now) return { ok: true, plan: m.plan, until: m.until, ...base };
+  return { ok: false, plan: m.plan ? 'expired' : 'none', lastPlan: m.plan || null, ...base };
 }
 
 export function json(res, code, obj) { res.status(code).setHeader('Cache-Control', 'no-store'); res.json(obj); }
