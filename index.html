@@ -1717,8 +1717,9 @@ async function initAuth(){
  let cfg;try{cfg=await (await fetch('/api/config',{cache:'no-store'})).json()}catch(e){gate('error');return}
  CHECKOUT=cfg.checkout||{};if(cfg.packs)PACKS=cfg.packs;const pk=cfg.clerkPublishableKey;if(!pk||!cfg.ready||!cfg.ready.clerk){gate('setup');return}
  try{const fapi=atob(pk.split('_')[2]).replace(/\$$/,'');
-  try{await loadScript(`https://${fapi}/npm/@clerk/clerk-js@5/dist/clerk.browser.js`,pk)}catch(e){await loadScript(`https://cdn.jsdelivr.net/npm/@clerk/clerk-js@5/dist/clerk.browser.js`,pk)}
-  AUTH.clerk=window.Clerk;await AUTH.clerk.load({appearance:{variables:{colorPrimary:'#1f2d36',borderRadius:'8px',fontFamily:'"Atkinson Hyperlegible",system-ui,sans-serif'}}});
+  try{await loadScript(`https://${fapi}/npm/@clerk/ui@1/dist/ui.browser.js`,pk)}catch(e){await loadScript(`https://cdn.jsdelivr.net/npm/@clerk/ui@1/dist/ui.browser.js`,pk)}
+  try{await loadScript(`https://${fapi}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`,pk)}catch(e){await loadScript(`https://cdn.jsdelivr.net/npm/@clerk/clerk-js@6/dist/clerk.browser.js`,pk)}
+  AUTH.clerk=window.Clerk;if(!AUTH.clerk||!window.__internal_ClerkUICtor)throw new Error('Clerk did not load');await AUTH.clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor},appearance:{variables:{colorPrimary:'#976747',colorForeground:'#281608',borderRadius:'10px',fontFamily:'"Atkinson Hyperlegible",system-ui,sans-serif'}}});
  }catch(e){console.error(e);gate('error',tr('Sign-in couldn’t load. Check your connection and try again.'));return}
  AUTH.clerk.addListener(()=>refreshAuth(false));
  refreshAuth(true);
