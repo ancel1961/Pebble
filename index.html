@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#e4e9e8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#17222a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0F372B" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F372B" media="(prefers-color-scheme: dark)">
 <title>Pebble · small tools</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Kiwi+Maru:wght@500&family=Lexend:wght@400;700&display=swap" rel="stylesheet">
@@ -420,7 +420,7 @@ body.calm .loader{color:var(--mute);background:none}
 .peb i:first-child{display:block;width:18px;height:18px;border-radius:0;background:var(--ink);-webkit-mask:linear-gradient(90deg,#000 84%,#0000 84%),linear-gradient(#000 84%,#0000 84%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#000 84%,#0000 84%),linear-gradient(#000 84%,#0000 84%);mask-composite:intersect;-webkit-mask-size:22px 22px;mask-size:22px 22px;animation:pxbreak 1.8s steps(1) infinite}
 @keyframes pxbreak{0%{-webkit-mask-size:22px 22px;mask-size:22px 22px}25%{-webkit-mask-size:9.6px 9.6px;mask-size:9.6px 9.6px}50%{-webkit-mask-size:4.7px 4.7px;mask-size:4.7px 4.7px}75%{-webkit-mask-size:9.6px 9.6px;mask-size:9.6px 9.6px}}
 /* pixel ring */
-.ring .pxr{position:absolute;inset:0;width:100%;height:100%;fill:currentColor}
+.ring .pxr{position:absolute;inset:0;width:100%;height:100%;fill:currentColor;transform:none}
 .pxr rect{transition:opacity .2s steps(2)}
 .pxr rect.off{opacity:.15}
 .ring.cin #tt,.ring.cin #tlab{visibility:hidden}
@@ -509,11 +509,45 @@ body.calm .peb i:first-child{-webkit-mask-size:9.6px 9.6px;mask-size:9.6px 9.6px
 /* the step you are on is the one thing marked with the highlighter */
 .now .mk.hi{background-size:100% 76%;transition:none}
 body.calm{--hl:light-dark(#f3e6a4,#5a4f1c)}
+
+/* ---- v5 PALETTE (set by the owner) ----
+   Bottle green #0F372B is the ground. Bone #EFE7DA sits on it: as type on the green, and as the sheets you work on.
+   Vermilion #E8392B is only for the button we most want pressed. Everything else is a tint of the green or the bone. */
+:root{--green:#0F372B;--bone:#EFE7DA;--verm:#E8392B;--vermd:#cb2c1f;
+--bg:var(--green);--ink:var(--bone);--on:var(--green);--mute:#b4bfb3;--line:#2c5346;--edge:#74877b;--sand:#184536;--soft:#1d4d3d;
+--card:light-dark(#EFE7DA,#154235);--ok:#8fd0a0;--warn:#ecb766;--bad:#ff9d8c;
+--acc:var(--ink);--accd:var(--ink);--rail:var(--bg);--rink:var(--ink);--rmute:var(--mute);
+--s1:light-dark(#2f6b58,#6aa690);--s2:light-dark(#c9bda4,#cfc4ad);--s3:light-dark(#7fa593,#8fb3a3);--s4:#f7f2e8;--s5:light-dark(#b3a585,#a99b7c);--s6:light-dark(#0F372B,#0b2a21);
+--red:var(--verm)}
+html,#gate,.rail{scrollbar-color:var(--edge) var(--bg)}
+::selection{background:var(--ink);color:var(--on)}
+/* bone sheets: inside them the ink is the green */
+.card,.aibar,.bench,.sc,.pay,.plans,.pill,.pager,textarea,input[type=text],input[type=time],input[type=number],select{
+--ink:light-dark(#0F372B,#EFE7DA);--on:light-dark(#EFE7DA,#0F372B);--mute:light-dark(#4b665b,#b4bfb3);--line:light-dark(#d8cebb,#2f5a4b);--edge:light-dark(#74806f,#7d9184);--sand:light-dark(#e5dccb,#1c4e3e);--soft:light-dark(#dbd1bd,#225848);
+--ok:light-dark(#2e7a4b,#8fd0a0);--warn:light-dark(#8a5a00,#ecb766);--bad:light-dark(#9c2b1f,#ff9d8c);--acc:var(--ink);--accd:var(--ink);color:var(--ink)}
+.plan.best{--ink:light-dark(#EFE7DA,#0F372B);--on:light-dark(#0F372B,#EFE7DA);--mute:light-dark(#b4bfb3,#4b665b);--edge:light-dark(#74877b,#74806f);--sand:light-dark(#184536,#e5dccb);background:var(--on);color:var(--ink);border-left-color:var(--on)}
+:root .plan.best .ribbon{background:var(--ink);color:var(--on)}
+/* vermilion: the buttons we want pressed */
+.btn.pri,.plan.best .btn.pri{background:var(--verm);border-color:var(--verm);color:#fff}
+.btn.pri:hover,.plan.best .btn.pri:hover{background:var(--vermd);border-color:var(--vermd)}
+.btn.dk{background:var(--ink);border-color:var(--ink);color:var(--on);border-radius:27px 23px 26px 21px/24px 27px 22px 26px;padding:0 22px}
+.btn.sm.dk{padding:0 17px}
+.btn.dk:hover{background:color-mix(in srgb,var(--ink) 86%,var(--on));border-color:transparent}
+.btn.warn{background:transparent;border-color:var(--bad);color:var(--bad)}
+.btn.warn:hover{background:color-mix(in srgb,var(--bad) 14%,transparent);border-color:var(--bad)}
+.cta .chip{background:#EFE7DA;color:#0F372B}
+/* marks are drawn in the ink of whatever they sit on */
+.mk.ul svg,.mk.sq svg,.mk.circ svg,.mk.strike svg{stroke:currentColor}
+.mk.hi{background-image:linear-gradient(color-mix(in srgb,var(--ink) 24%,transparent),color-mix(in srgb,var(--ink) 24%,transparent))}
+.boulder{color:#EFE7DA}
+body.calm{--ink:#d8d2c5;--ok:#9cc7a6;--verm:#d2503f;--vermd:#bb4333}
+body.calm :is(.card,.aibar,.bench,.sc,.pay,.plans,.pill,.pager,textarea,input[type=text],input[type=time],input[type=number],select){--ink:light-dark(#2a4f43,#d8d2c5);--ok:light-dark(#4d8062,#9cc7a6)}
+body.calm .plan.best{--ink:light-dark(#d8d2c5,#2a4f43)}
 </style>
 </head>
 <body>
 <aside class="rail">
- <a class="brand" href="#todo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 31c0-8.5 6.5-14.5 15.5-14.5S35 22 35 30s-7 12.5-16 12.5S4 39 4 31z" fill="currentColor"/><ellipse cx="38.5" cy="17" rx="6.4" ry="5.2" transform="rotate(-16 38.5 17)" fill="#7d94a1"/><ellipse cx="26" cy="8.5" rx="3.3" ry="2.7" transform="rotate(12 26 8.5)" fill="#d1432b"/></svg><span><b>Pebble</b><small>Small tools for when things feel too big</small></span></a>
+ <a class="brand" href="#todo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 31c0-8.5 6.5-14.5 15.5-14.5S35 22 35 30s-7 12.5-16 12.5S4 39 4 31z" fill="currentColor"/><ellipse cx="38.5" cy="17" rx="6.4" ry="5.2" transform="rotate(-16 38.5 17)" fill="#7F9A8B"/><ellipse cx="26" cy="8.5" rx="3.3" ry="2.7" transform="rotate(12 26 8.5)" fill="#E8392B"/></svg><span><b>Pebble</b><small>Small tools for when things feel too big</small></span></a>
  <nav class="nav" id="nav" aria-label="Tools"></nav>
  <p class="sync" id="sync"><i></i><span id="synct">Saved in this browser</span></p>
 </aside>
@@ -1112,7 +1146,7 @@ ${anc.length?`<p class="crumb" data-nt>${anc.map(a=>esc(a.text)).join(' › ')}<
 ${it.note?`<p class="note" data-nt>${esc(it.note)}</p>`:''}
 <div class="row" style="margin-top:18px"><button class="btn pri" data-f="done" type="button">${ico('check')}${esc(tr('Done'))}</button><button class="btn" data-f="break" type="button">${ico('wand')}${esc(tr('Too big? Break it down'))}</button><button class="btn ghost" data-f="skip" type="button">${esc(tr('Skip for now'))}</button><button class="btn ghost" data-say="fsay" type="button">${ico('speak')}${esc(tr('Read aloud'))}</button></div>
 </div><div class="timer"><div class="ring">${pxRingSVG('rg')}<div style="display:grid;justify-items:center;position:relative"><b id="tt" role="timer" aria-live="off"></b><span class="hint" id="tlab"></span></div></div>
-<div class="row center"><button class="btn sm" data-f="minus" type="button" aria-label="${esc(tr('Five minutes less'))}">−5</button><button class="btn sm pri" data-f="tgo" id="tgo" type="button">${esc(tr('Start'))}</button><button class="btn sm" data-f="plus" type="button" aria-label="${esc(tr('Five minutes more'))}">+5</button></div>
+<div class="row center"><button class="btn sm" data-f="minus" type="button" aria-label="${esc(tr('Five minutes less'))}">−5</button><button class="btn sm dk" data-f="tgo" id="tgo" type="button">${esc(tr('Start'))}</button><button class="btn sm" data-f="plus" type="button" aria-label="${esc(tr('Five minutes more'))}">+5</button></div>
 <div class="row center" id="after" hidden><button class="btn sm" data-f="brk" type="button">${esc(tr('5-minute break'))}</button></div>
 <button class="btn sm ghost" data-f="reset" type="button">${esc(tr('Reset timer'))}</button></div></div>
 <div class="next"><span class="lab">${esc(tr('Background sound'))}</span>${CH('noise',[tr('Off'),tr('Brown noise'),tr('Soft rain'),tr('White noise')],NZ?{brown:tr('Brown noise'),pink:tr('Soft rain'),white:tr('White noise')}[NZ.kind]:tr('Off'))}</div>
@@ -1450,14 +1484,14 @@ const AUTH={cancelled:false,clerk:null,ok:false,plan:null,until:null,email:'',ui
 const PLANLAB={owner:'Owner (free)',life:'Lifetime',year:'Annual',quarter:'3 months',trial:'Free trial (annual)',expired:'Expired',none:'No plan'};
 async function authToken(){try{return AUTH.clerk&&AUTH.clerk.session?(await AUTH.clerk.session.getToken())||'':''}catch(e){return ''}}
 async function api(path,opt={}){const t=await authToken();const h={'Content-Type':'application/json',...(opt.headers||{})};if(t)h.Authorization='Bearer '+t;let r,j={};try{r=await fetch(path,{...opt,headers:h});j=await r.json()}catch(e){r=r||{ok:false,status:0}}return{r,j}}
-const BRAND=`<span class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 31c0-8.5 6.5-14.5 15.5-14.5S35 22 35 30s-7 12.5-16 12.5S4 39 4 31z" fill="currentColor"/><ellipse cx="38.5" cy="17" rx="6.4" ry="5.2" transform="rotate(-16 38.5 17)" fill="#7d94a1"/><ellipse cx="26" cy="8.5" rx="3.3" ry="2.7" transform="rotate(12 26 8.5)" fill="#d1432b"/></svg><b>Pebble</b></span>`;
+const BRAND=`<span class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 31c0-8.5 6.5-14.5 15.5-14.5S35 22 35 30s-7 12.5-16 12.5S4 39 4 31z" fill="currentColor"/><ellipse cx="38.5" cy="17" rx="6.4" ry="5.2" transform="rotate(-16 38.5 17)" fill="#7F9A8B"/><ellipse cx="26" cy="8.5" rx="3.3" ry="2.7" transform="rotate(12 26 8.5)" fill="#E8392B"/></svg><b>Pebble</b></span>`;
 // Welcome-page example: one big stone becomes small ones. Hand-written steps, so it works before sign-in.
 const DEMO=[{t:'Clean the kitchen',end:'That was the whole kitchen.',s:[['Clear the counter into the sink',3],['Throw away the trash',2],['Wash the dishes or load the dishwasher',10],['Wipe the counter and stove',4],['Sweep the floor',4],['Take the trash out',2]]},
 {t:'Reply to my landlord',end:'Sent. That was all of it.',s:[['Open the email and read it once',2],['Write the one thing you need to say',3],['Add a hello and a thank you',1],['Read it out loud once',1],['Press send',1]]},
 {t:'Start my tax return',end:'Started. The rest can wait for tomorrow.',s:[['Find last year’s return',5],['Put this year’s pay slips in one folder',10],['Log in to the tax site',3],['Fill in only the first page',10],['Save it and stop for today',1]]}];
 let BENCH={ex:0,split:false,done:[]};
 function benchFoot(){const d=DEMO[BENCH.ex],n=d.s.length,dn=BENCH.done.length,left=d.s.reduce((a,x,i)=>a+(BENCH.done.includes(i)?0:x[1]),0);
- if(!BENCH.split)return `<button class="btn pri" data-demo="break" type="button">${ico('wand')}${esc(tr('Break it down'))}</button><span class="hint">${esc(tr('An example. Your own jobs get their own steps.'))}</span>`;
+ if(!BENCH.split)return `<button class="btn dk" data-demo="break" type="button">${ico('wand')}${esc(tr('Break it down'))}</button><span class="hint">${esc(tr('An example. Your own jobs get their own steps.'))}</span>`;
  if(dn===n)return `<b class="bdone" role="status">${esc(tr(d.end))}</b><button class="btn pri" data-g="up" type="button">${esc(tr('Break down your own job'))}</button><button class="linkbtn" data-demo="reset" type="button">${esc(tr('Start again'))}</button>`;
  return `<span class="hint" role="status" style="margin-right:auto">${esc(trf('{d} of {n} done. About {m} minutes left.',{d:dn,n,m:left}))}</span><button class="linkbtn" data-demo="reset" type="button">${esc(tr('Put it back together'))}</button>`}
 function bench(){const d=DEMO[BENCH.ex],tot=d.s.reduce((a,x)=>a+x[1],0);
