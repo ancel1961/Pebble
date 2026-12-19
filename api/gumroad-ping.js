@@ -1,4 +1,4 @@
-// Gumroad calls this after each sale ("Ping" in Gumroad settings). It links the purchase to the Pebble account with
+// Gumroad calls this after each sale ("Ping" in Gumroad settings). It links the purchase to the Pocketstone account with
 // the same email, so buyers are unlocked automatically. Every ping is double-checked with Gumroad before trusting it.
 import { getUser, saveMeta, PLANS, product, gumroadVerify, purchaseActive, findUserByEmail, PACKS, packProduct, addPack } from './_lib.js';
 export default async function handler(req, res) {

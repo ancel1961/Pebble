@@ -1,4 +1,4 @@
-// Pebble AI proxy: sends prompts to Google's Gemini API using a key kept on the server.
+// Pocketstone AI proxy: sends prompts to Google's Gemini API using a key kept on the server.
 // Fastest model first (3.5 Flash-Lite), then 3.8 Flash when it is busy, rate-limited or unavailable.
 const MODELS = {
   default: ['gemini-3.5-flash-lite', 'gemini-3.8-flash'],
@@ -62,7 +62,7 @@ export default async function handler(req, res) {
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
   if (limited(ip)) { res.status(429).json({ error: 'Lots of requests just now. Give it a minute and try again.' }); return; }
 
-  if (!configured().clerk) { res.status(503).json({ error: 'Pebble is still being set up. Please check back soon.' }); return; }
+  if (!configured().clerk) { res.status(503).json({ error: 'Pocketstone is still being set up. Please check back soon.' }); return; }
   const uid = await verify(req);
   if (!uid) { res.status(401).json({ error: 'Please sign in to use the AI tools.' }); return; }
   let acc;

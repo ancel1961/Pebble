@@ -17,7 +17,7 @@ export default async function handler(req, res) {
       const peek = await gumroadVerify(product(plan), key, false);
       if (!peek) continue;
       if (!purchaseActive(plan, peek.purchase)) return json(res, 400, { error: 'That purchase has ended, was refunded, or a renewal failed.' });
-      if (peek.uses >= 1) return json(res, 409, { error: 'That license key is already linked to a Pebble account. Sign in with that account, or contact us.' });
+      if (peek.uses >= 1) return json(res, 409, { error: 'That license key is already linked to a Pocketstone account. Sign in with that account, or contact us.' });
       await gumroadVerify(product(plan), key, true); // mark the key as used
       const now = Math.floor(Date.now() / 1000);
       await saveMeta(uid, { ...u.meta, pebble: { ...m, license: { key, plan, active: true, cancelled: !!peek.purchase.subscription_cancelled_at, checkedAt: now, linkedAt: now, saleId: peek.purchase.sale_id || peek.purchase.id || '' } } });
@@ -29,7 +29,7 @@ export default async function handler(req, res) {
       if (!peek) continue;
       if (!purchaseActive('life', peek.purchase)) return json(res, 400, { error: 'That purchase was refunded or disputed.' });
       if ((m.ai && Array.isArray(m.ai.packs) && m.ai.packs.includes(key))) return json(res, 200, { ok: true, pack: pk });
-      if (peek.uses >= 1) return json(res, 409, { error: 'Those credits were already added to a Pebble account.' });
+      if (peek.uses >= 1) return json(res, 409, { error: 'Those credits were already added to a Pocketstone account.' });
       await gumroadVerify(packProduct(pk), key, true);
       await saveMeta(uid, { ...u.meta, pebble: addPack(m, key, pk) });
       return json(res, 200, { ok: true, pack: pk, credits: PACKS[pk].credits });

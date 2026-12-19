@@ -3,19 +3,24 @@
 import crypto from 'node:crypto';
 
 export const PLANS = {
-  quarter: { name: '3 months', usd: 59, env: 'QUARTER' },
-  year: { name: 'Annual', usd: 129, env: 'YEAR', trialDays: 3 },
-  life: { name: 'Lifetime', usd: 1199, env: 'LIFE' },
+  month: { name: 'Monthly', usd: 14.99, env: 'MONTH' },
+  quarter: { name: 'Every 3 months', usd: 39.99, env: 'QUARTER' },
+  year: { name: 'Yearly', usd: 149, env: 'YEAR' },
+  // No longer sold; kept so anyone who bought it keeps access.
+  life: { name: 'Lifetime', usd: 1199, env: 'LIFE', legacy: true },
 };
+export const SELLING = Object.keys(PLANS).filter(k => !PLANS[k].legacy);
+// Every new account gets one free 7-day trial, no card needed.
+export const TRIAL_DAYS = 7;
 // Gumroad product ids and checkout links for each plan, set in Vercel.
 export const product = k => String(process.env['GUMROAD_' + PLANS[k].env + '_ID'] || '').trim();
 export const checkoutUrl = k => String(process.env['GUMROAD_' + PLANS[k].env + '_URL'] || '').trim();
-export const gumroadReady = () => Object.keys(PLANS).every(k => product(k) && /^https:\/\//.test(checkoutUrl(k)));
+export const gumroadReady = () => SELLING.every(k => product(k) && /^https:\/\//.test(checkoutUrl(k)));
 
 // AI credits. 1 credit = 1 cent of real Gemini cost, so a typical answer uses about 1 to 2 credits.
 // Plans include a monthly allowance; extra packs are sold at roughly 3x cost (2.5x on the big pack).
 export const CREDIT_USD = 0.01;
-export const MONTHLY = { quarter: 300, year: 300, life: 300, trial: 50 };
+export const MONTHLY = { month: 300, quarter: 300, year: 300, life: 300, trial: 50 };
 export const PACKS = {
   p500: { name: '500 AI credits', credits: 500, usd: 15, env: 'PACK500' },
   p2000: { name: '2,000 AI credits', credits: 2000, usd: 49, env: 'PACK2000' },
@@ -136,7 +141,7 @@ export async function findUserByEmail(email) {
 
 export const isOwner = email => !!email && String(process.env.OWNER_EMAILS || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean).includes(email);
 
-// Works out whether this user can use Pebble right now. Subscriptions are re-checked with Gumroad every 12 hours,
+// Works out whether this user can use Pocketstone right now. Subscriptions are re-checked with Gumroad every 12 hours,
 // so renewals keep access going and cancellations, failed payments and refunds end it.
 export async function access(userId) {
   const u = await getUser(userId);
