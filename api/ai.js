@@ -1,8 +1,8 @@
 // Pebble AI proxy: sends prompts to Google's Gemini API using a key kept on the server.
-// Best free model first, then fallbacks when a model is busy, rate-limited or unavailable.
+// Fastest model first (3.5 Flash-Lite), then 3.8 Flash when it is busy, rate-limited or unavailable.
 const MODELS = {
-  default: ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'],
-  quick: ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'],
+  default: ['gemini-3.5-flash-lite', 'gemini-3.8-flash'],
+  quick: ['gemini-3.5-flash-lite', 'gemini-3.8-flash'],
 };
 import { verify, access, configured, balance, charge, creditsFor } from './_lib.js';
 const BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
