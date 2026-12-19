@@ -18,12 +18,12 @@ export const checkoutUrl = k => String(process.env['GUMROAD_' + PLANS[k].env + '
 export const gumroadReady = () => SELLING.every(k => product(k) && /^https:\/\//.test(checkoutUrl(k)));
 
 // AI credits. 1 credit = 1 cent of real Gemini cost, so a typical answer uses about 1 to 2 credits.
-// Plans include a monthly allowance; extra packs are sold at roughly 3x cost (2.5x on the big pack).
+// Plans include a monthly allowance; extra packs sell at 5¢ and 4¢ a credit (500 for $25, 2,000 for $79).
 export const CREDIT_USD = 0.01;
 export const MONTHLY = { month: 300, quarter: 300, year: 300, life: 300, trial: 50 };
 export const PACKS = {
-  p500: { name: '500 AI credits', credits: 500, usd: 15, env: 'PACK500' },
-  p2000: { name: '2,000 AI credits', credits: 2000, usd: 49, env: 'PACK2000' },
+  p500: { name: '500 AI credits', credits: 500, usd: 25, env: 'PACK500' },
+  p2000: { name: '2,000 AI credits', credits: 2000, usd: 79, env: 'PACK2000' },
 };
 export const packProduct = k => String(process.env['GUMROAD_' + PACKS[k].env + '_ID'] || '').trim();
 export const packUrl = k => String(process.env['GUMROAD_' + PACKS[k].env + '_URL'] || '').trim();
