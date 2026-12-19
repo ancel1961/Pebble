@@ -1,0 +1,26 @@
+{
+  // Pocketstone on Cloudflare Workers (free plan).
+  "name": "pocketstone",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "build": { "command": "mkdir -p public && cp index.html public/index.html" },
+  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
+  "observability": { "enabled": true },
+  "vars": {
+    "OWNER_EMAILS": "pebble.hardened016@passmail.com",
+    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_test_bWludC1wb2xlY2F0LTQyNTYuY2xlcmsuYWNjb3VudHMuZGV2JA",
+    "GUMROAD_MONTH_ID": "CYp0EjQeSoYDSK6qQ5e1fw==",
+    "GUMROAD_MONTH_URL": "https://kindmindai.gumroad.com/l/pocketstone-monthly",
+    "GUMROAD_QUARTER_ID": "0wNR4Hl_DGpyBZV0LKHqrA==",
+    "GUMROAD_QUARTER_URL": "https://kindmindai.gumroad.com/l/pocketstone-3-months",
+    "GUMROAD_YEAR_ID": "B72cBeMXhbLVbTf544jMkA==",
+    "GUMROAD_YEAR_URL": "https://kindmindai.gumroad.com/l/pocketstone-yearly",
+    "GUMROAD_LIFE_ID": "yf7Ahsa-7KTntbL5kmAFPA==",
+    "GUMROAD_PACK500_ID": "51LaS0Bo-egor3mK_GzrEA==",
+    "GUMROAD_PACK500_URL": "https://kindmindai.gumroad.com/l/pocketstone-credits-500",
+    "GUMROAD_PACK2000_ID": "MiQbIC1xpdSguU3sfjle6w==",
+    "GUMROAD_PACK2000_URL": "https://kindmindai.gumroad.com/l/pocketstone-credits-2000"
+  }
+  // Secrets, added in the Cloudflare dashboard (never in this file): CLERK_SECRET_KEY, GEMINI_API_KEY
+}
