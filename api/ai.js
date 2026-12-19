@@ -17,10 +17,15 @@ function limited(ip) {
   return a.length > max;
 }
 
-function body(messages, json, tier, withThinking) {
+// Thinking makes answers slower and costs output tokens, so keep it short.
+// Quick background jobs think as little as possible; tools think a little.
+const LEVELS = { quick: ['minimal', 'low', null], default: ['low', null] };
+const refused = new Map(); // model -> levels it rejected (per warm instance)
+
+function body(messages, json, level) {
   const gc = {};
   if (json) gc.responseMimeType = 'application/json';
-  if (withThinking && tier === 'quick') gc.thinkingConfig = { thinkingLevel: 'low' };
+  if (level) gc.thinkingConfig = { thinkingLevel: level };
   return JSON.stringify({
     contents: messages.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: String(m.content || '') }] })),
     generationConfig: gc,
@@ -35,14 +40,19 @@ function textOf(j) {
 async function call(model, key, messages, json, tier, stream) {
   const url = BASE + model + (stream ? ':streamGenerateContent?alt=sse' : ':generateContent');
   const headers = { 'Content-Type': 'application/json', 'x-goog-api-key': key };
-  let r = await fetch(url, { method: 'POST', headers, body: body(messages, json, tier, true) });
-  if (r.status === 400) {
-    // Retry once without the thinking setting, in case this model doesn't take it.
+  const skip = refused.get(model) || new Set();
+  const levels = LEVELS[tier].filter(l => !skip.has(l));
+  let last = null;
+  for (const level of levels) {
+    const r = await fetch(url, { method: 'POST', headers, body: body(messages, json, level) });
+    if (r.ok) return { ok: true, r };
     const t = await r.text();
-    if (/thinking/i.test(t)) r = await fetch(url, { method: 'POST', headers, body: body(messages, json, tier, false) });
-    else return { ok: false, status: 400, detail: t };
+    last = { ok: false, status: r.status, detail: t };
+    // A model that doesn't take this thinking level: remember, then try the next level down.
+    if (r.status === 400 && level && /thinking/i.test(t)) { skip.add(level); refused.set(model, skip); continue; }
+    return last;
   }
-  return r.ok ? { ok: true, r } : { ok: false, status: r.status, detail: await r.text() };
+  return last || { ok: false, status: 400, detail: 'no thinking level accepted' };
 }
 
 export default async function handler(req, res) {
