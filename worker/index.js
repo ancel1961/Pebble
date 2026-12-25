@@ -6,6 +6,7 @@ import me from '../api/me.js';
 import trial from '../api/trial.js';
 import linkLicense from '../api/link-license.js';
 import gumroadPing from '../api/gumroad-ping.js';
+import { ROUTES2, schema, sendDue } from './server.js';
 
 const ROUTES = {
   '/api/ai': ai,
@@ -72,7 +73,15 @@ function run(handler, req) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const handler = ROUTES[url.pathname.replace(/\/+$/, '')];
+    const path = url.pathname.replace(/\/+$/, '');
+    const h2 = ROUTES2[path];
+    if (h2) {
+      loadEnv(env);
+      if (!env.DB) return Response.json({ error: 'The database isn’t connected yet.' }, { status: 503 });
+      try { await schema(env.DB); return await h2(request, env, url); }
+      catch (e) { console.error('route failed', path, String(e && e.stack || e)); return Response.json({ error: 'Something went wrong. Try again in a moment.' }, { status: 500 }); }
+    }
+    const handler = ROUTES[path];
     if (!handler) return env.ASSETS.fetch(request);
     loadEnv(env);
     const h = {};
@@ -81,5 +90,9 @@ export default {
     if (!h['x-forwarded-for'] && h['cf-connecting-ip']) h['x-forwarded-for'] = h['cf-connecting-ip'];
     const req = { method: request.method, url: url.pathname + url.search, headers: h, query: Object.fromEntries(url.searchParams), body: await readBody(request) };
     return run(handler, req);
+  },
+  async scheduled(event, env, ctx) {
+    loadEnv(env);
+    if (env.DB) ctx.waitUntil(sendDue(env).catch(e => console.error('reminders failed', String(e))));
   },
 };

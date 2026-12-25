@@ -1,5 +1,5 @@
 // Links a Gumroad purchase to the signed-in account using the license key from the receipt.
-import { verify, getUser, saveMeta, json, sameOrigin, PLANS, product, gumroadVerify, purchaseActive, PACKS, packProduct, addPack } from './_lib.js';
+import { verify, getUser, saveMeta, json, sameOrigin, PLANS, product, gumroadVerify, purchaseActive, renewInfo, PACKS, packProduct, addPack } from './_lib.js';
 export default async function handler(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'Use POST.' });
   if (!sameOrigin(req)) return json(res, 403, { error: 'Not allowed.' });
@@ -20,7 +20,7 @@ export default async function handler(req, res) {
       if (peek.uses >= 1) return json(res, 409, { error: 'That license key is already linked to a Pocketstone account. Sign in with that account, or contact us.' });
       await gumroadVerify(product(plan), key, true); // mark the key as used
       const now = Math.floor(Date.now() / 1000);
-      await saveMeta(uid, { ...u.meta, pebble: { ...m, license: { key, plan, active: true, cancelled: !!peek.purchase.subscription_cancelled_at, checkedAt: now, linkedAt: now, saleId: peek.purchase.sale_id || peek.purchase.id || '' } } });
+      await saveMeta(uid, { ...u.meta, pebble: { ...m, license: { key, plan, active: true, cancelled: !!peek.purchase.subscription_cancelled_at, checkedAt: now, linkedAt: now, saleId: peek.purchase.sale_id || peek.purchase.id || '', ...renewInfo(peek.purchase) } } });
       return json(res, 200, { ok: true, plan });
     }
     for (const pk of Object.keys(PACKS)) {

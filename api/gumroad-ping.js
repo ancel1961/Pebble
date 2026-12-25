@@ -1,6 +1,6 @@
 // Gumroad calls this after each sale ("Ping" in Gumroad settings). It links the purchase to the Pocketstone account with
 // the same email, so buyers are unlocked automatically. Every ping is double-checked with Gumroad before trusting it.
-import { getUser, saveMeta, PLANS, product, gumroadVerify, purchaseActive, findUserByEmail, PACKS, packProduct, addPack } from './_lib.js';
+import { getUser, saveMeta, PLANS, product, gumroadVerify, purchaseActive, renewInfo, findUserByEmail, PACKS, packProduct, addPack } from './_lib.js';
 export default async function handler(req, res) {
   if (req.method !== 'POST') { res.status(405).end(); return; }
   let b = req.body; if (typeof b === 'string') { b = Object.fromEntries(new URLSearchParams(b)); }
@@ -37,7 +37,7 @@ export default async function handler(req, res) {
       await gumroadVerify(pid, key, true);
     }
     const now = Math.floor(Date.now() / 1000);
-    await saveMeta(uid, { ...u.meta, pebble: { ...m, license: { key, plan, active: true, cancelled: !!v.purchase.subscription_cancelled_at, checkedAt: now, linkedAt: (m.license && m.license.linkedAt) || now } } });
+    await saveMeta(uid, { ...u.meta, pebble: { ...m, license: { key, plan, active: true, cancelled: !!v.purchase.subscription_cancelled_at, checkedAt: now, linkedAt: (m.license && m.license.linkedAt) || now, ...renewInfo(v.purchase) } } });
     res.status(200).end('ok');
   } catch (e) {
     console.error('ping failed', String(e));

@@ -8,6 +8,8 @@ export const PLANS = {
   year: { name: 'Yearly', usd: 149, env: 'YEAR' },
   // No longer sold; kept so anyone who bought it keeps access.
   life: { name: 'Lifetime', usd: 1199, env: 'LIFE', legacy: true },
+  // A one-time gift: a year of Pocketstone for someone else, started when they link the key.
+  gift: { name: 'Gift year', usd: 149, env: 'GIFT', legacy: true, days: 365 },
 };
 export const SELLING = Object.keys(PLANS).filter(k => !PLANS[k].legacy);
 // Every new account gets one free 7-day trial, no card needed.
@@ -20,7 +22,7 @@ export const gumroadReady = () => SELLING.every(k => product(k) && /^https:\/\//
 // AI credits. 1 credit = 1 cent of real Gemini cost, so a typical answer uses about 1 to 2 credits.
 // Plans include a monthly allowance; extra packs sell at 5¢ and 4¢ a credit (500 for $25, 2,000 for $79).
 export const CREDIT_USD = 0.01;
-export const MONTHLY = { month: 300, quarter: 300, year: 300, life: 300, trial: 50 };
+export const MONTHLY = { month: 300, quarter: 300, year: 300, life: 300, gift: 300, trial: 50 };
 export const PACKS = {
   p500: { name: '500 AI credits', credits: 500, usd: 25, env: 'PACK500' },
   p2000: { name: '2,000 AI credits', credits: 2000, usd: 79, env: 'PACK2000' },
@@ -131,8 +133,22 @@ export async function gumroadVerify(productId, key, increment) {
 // A purchase gives access unless it was refunded or disputed, or (for memberships) has ended or failed to renew.
 export function purchaseActive(plan, p) {
   if (!p || p.refunded || p.chargebacked || p.disputed) return false;
-  if (plan === 'life') return true;
+  if (plan === 'life' || plan === 'gift') return true;
   return !p.subscription_ended_at && !p.subscription_failed_at;
+}
+// When a membership next renews, worked out from the first sale date and how often it bills.
+const STEP = { monthly: 1, quarterly: 3, biannually: 6, yearly: 12, every_two_years: 24 };
+export function renewInfo(p) {
+  if (!p || !p.subscription_id) return {};
+  const months = STEP[String(p.recurrence || '').toLowerCase()];
+  let renewAt = 0;
+  const start = Date.parse(p.sale_timestamp || p.created_at || '');
+  if (months && start && !p.subscription_cancelled_at && !p.subscription_ended_at) {
+    const d = new Date(start), nowMs = Date.now();
+    for (let i = 0; i < 600 && d.getTime() <= nowMs; i++) d.setUTCMonth(d.getUTCMonth() + months);
+    renewAt = Math.floor(d.getTime() / 1000);
+  }
+  return { subId: String(p.subscription_id), renewAt };
 }
 export async function findUserByEmail(email) {
   const list = await clerk('/users?limit=2&email_address=' + encodeURIComponent(email));
@@ -157,10 +173,12 @@ export async function access(userId) {
         const v = await gumroadVerify(product(lic.plan), lic.key, false);
         active = !!(v && purchaseActive(lic.plan, v.purchase));
         cancelled = !!(v && v.purchase.subscription_cancelled_at);
+        Object.assign(lic, v ? renewInfo(v.purchase) : {});
         await saveMeta(u.id, { ...u.meta, pebble: { ...m, license: { ...lic, active, cancelled, checkedAt: now } } });
       } catch (e) { console.error('gumroad check failed', String(e)); }
     }
-    if (active) return { ok: true, plan: lic.plan, cancelled: !!cancelled, ...base };
+    if (active && lic.plan === 'gift' && now > (lic.linkedAt || now) + 365 * 86400) active = false;
+    if (active) return { ok: true, plan: lic.plan, cancelled: !!cancelled, renewAt: lic.renewAt || 0, subId: lic.subId || '', until: lic.plan === 'gift' ? (lic.linkedAt || now) + 365 * 86400 : undefined, ...base };
   }
   if (m.plan === 'trial' && m.until > now) return { ok: true, plan: 'trial', until: m.until, ...base };
   return { ok: false, plan: (lic || m.trialUsed) ? 'expired' : 'none', lastPlan: lic ? lic.plan : (m.trialUsed ? 'trial' : null), ...base };
