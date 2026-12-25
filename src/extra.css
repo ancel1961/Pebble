@@ -71,3 +71,5 @@
 @media (max-width:640px){.mgrid{gap:3px}.pipcard{flex-direction:column;align-items:flex-start}.tl{margin-left:60px}.tl .hr{left:-60px}}
 @media (prefers-reduced-motion:reduce){.pip.work .eyes{animation:none}}
 body.calm .pip.work .eyes{animation:none}
+
+#gate p.terms,p.terms{font-size:13px;line-height:1.5;color:var(--mute);max-width:46em;margin:28px 0 0;text-align:left}

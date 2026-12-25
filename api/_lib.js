@@ -142,7 +142,9 @@ export function renewInfo(p) {
   if (!p || !p.subscription_id) return {};
   const months = STEP[String(p.recurrence || '').toLowerCase()];
   let renewAt = 0;
-  const start = Date.parse(p.sale_timestamp || p.created_at || '');
+  const trialEnd = Date.parse(p.free_trial_ends_at || p.subscription_free_trial_ends_at || '');
+  if (trialEnd && trialEnd > Date.now() && !p.subscription_cancelled_at && !p.subscription_ended_at) return { subId: String(p.subscription_id), renewAt: Math.floor(trialEnd / 1000) };
+  const start = Date.parse((trialEnd && trialEnd <= Date.now() ? p.free_trial_ends_at || p.subscription_free_trial_ends_at : '') || p.sale_timestamp || p.created_at || '');
   if (months && start && !p.subscription_cancelled_at && !p.subscription_ended_at) {
     const d = new Date(start), nowMs = Date.now();
     for (let i = 0; i < 600 && d.getTime() <= nowMs; i++) d.setUTCMonth(d.getUTCMonth() + months);

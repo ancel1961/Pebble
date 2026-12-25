@@ -3,6 +3,7 @@ import { verify, getUser, saveMeta, json, sameOrigin, TRIAL_DAYS, configured } f
 export default async function handler(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'Use POST.' });
   if (!sameOrigin(req)) return json(res, 403, { error: 'Not allowed.' });
+  return json(res, 410, { error: 'The free trial now starts when you choose a plan.' });
   if (!configured().clerk) return json(res, 503, { error: 'Pocketstone is still being set up.' });
   const uid = await verify(req);
   if (!uid) return json(res, 401, { error: 'Please sign in first.' });

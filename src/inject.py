@@ -25,9 +25,23 @@ rep("(rem?' · '+esc(trf('about {t} left',{t:fmt(rem)})):'')", "(rem?' · '+esc(
 rep("${SW('remind','Reminders while Pocketstone is open','A sound and a message when a timed task is due')}", "${SW('remind','Reminders while Pocketstone is open','A sound and a message when a timed task is due. For reminders when it’s closed, see below.')}")
 # FAQ: where lists live, plus new questions
 rep("['Where are my lists kept?','In your browser, on this device. Text you send to an AI helper goes to Google Gemini to get the answer.']",
-    "['Where are my lists kept?','In your account, so they’re on every device you sign in on, and on each device too, so they work offline. Text you send to an AI helper goes to Google Gemini to get the answer. You can delete everything at any time from Settings.'],['Will the price go up?','Not for you. Whatever you pay when you subscribe stays your price for as long as you stay subscribed. We also remind you 3 days before every renewal.'],['Does it work on Android and Windows?','Yes. Pocketstone works in any modern browser on iPhone, iPad, Android, Mac, Windows and Chromebook, and you can install it like an app.']")
-# paywall promise
-rep("Subscriptions renew automatically and you can cancel anytime.'))}</p>", "Subscriptions renew automatically and you can cancel anytime.'))} ${esc(tr('Your price never goes up while you stay subscribed, and we remind you 3 days before each renewal.'))}</p>")
+    "['Where are my lists kept?','In your account, so they’re on every device you sign in on, and on each device too, so they work offline. Text you send to an AI helper goes to Google Gemini to get the answer. You can delete everything at any time from Settings.'],['Will the price go up?','Not for you. Whatever you pay when you subscribe stays your price for as long as you stay subscribed.'],['Does it work on Android and Windows?','Yes. Pocketstone works in any modern browser on iPhone, iPad, Android, Mac, Windows and Chromebook, and you can install it like an app.']")
+# Trial: 7 days free, card taken at Gumroad checkout, plan starts automatically after.
+# The welcome page shows prices and savings only; the full trial terms sit at the bottom of the plan screen, right before checkout.
+rep("['Do I need a card for the free trial?','No. Every plan starts with 7 days free. When the trial ends, you pick monthly, every 3 months or yearly, or you stop.']",
+    "['How does the free trial work?','Every plan starts with 7 days free, with every tool and 300 AI credits. You’ll see all the details before you check out.']")
+rep("Free for 7 days, no card needed. Then $14.99 a month, or save up to 17% paying yearly.", "7 days free on every plan. Save up to 17% paying yearly.")
+rep("${tr0?`<div class=\"ptrial\"><button class=\"btn pri\" data-g=\"trial\" type=\"button\">${esc(tr('Start your 7-day free trial'))}</button><p class=\"hint\">${esc(tr('No card needed. Every plan includes it. Pick a plan any time.'))}</p></div>`:''}", "")
+s = s.replace("pl('Monthly','$14.99','Billed every month'", "pl('Monthly','$14.99','The simple way'", 1)
+s = s.replace("pl('Every 3 months','$39.99','$13.33 a month, billed every 3 months'", "pl('Every 3 months','$39.99','$13.33 a month'", 1)
+s = s.replace("pl('Yearly','$149','$12.42 a month, billed yearly'", "pl('Yearly','$149','$12.42 a month'", 1)
+TERMS = "<p class=\"terms\">${esc(tr('Free trial terms: every plan starts with 7 days free, and a card is needed at checkout. When the 7 days end, your plan starts and your card is charged the price shown, then again each billing period (monthly, every 3 months or yearly) until you cancel. Cancel before the trial ends and you won’t be charged. You can cancel any time from Settings.'))}</p>"
+rep("Secure checkout by Gumroad. Subscriptions renew automatically and you can cancel anytime.'))}</p><p class=\"hint\"><button class=\"linkbtn\" data-g=\"link\" type=\"button\">${esc(tr('Already paid? Link your purchase'))}</button></p>${who}`}",
+    "Secure checkout by Gumroad.'))}</p><p class=\"hint\"><button class=\"linkbtn\" data-g=\"link\" type=\"button\">${esc(tr('Already paid? Link your purchase'))}</button></p>${who}" + TERMS + "`}")
+
+rep("['Can I cancel?','Yes, anytime, from the link in your Gumroad receipt. Subscriptions renew automatically until you cancel.']", "['Can I cancel?','Yes, anytime, in one tap from Settings or from the link in your Gumroad receipt.']")
+for a in ['Choose monthly','Choose 3 months','Choose yearly']:
+    rep("esc(tr('%s'))}</button></div>" % a, "esc(tr('Start 7 days free'))}</button></div>")
 # modules
 css = open('src/extra.css', encoding='utf-8').read()
 js = open('src/extra.js', encoding='utf-8').read()
