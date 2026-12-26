@@ -42,6 +42,7 @@ rep("Secure checkout by Gumroad. Subscriptions renew automatically and you can c
 rep("['Can I cancel?','Yes, anytime, from the link in your Gumroad receipt. Subscriptions renew automatically until you cancel.']", "['Can I cancel?','Yes, anytime, in one tap from Settings or from the link in your Gumroad receipt.']")
 for a in ['Choose monthly','Choose 3 months','Choose yearly']:
     rep("esc(tr('%s'))}</button></div>" % a, "esc(tr('Start 7 days free'))}</button></div>")
+rep("['Renews every month','Cancel anytime']", "['Every tool included','Cancel anytime']")
 # modules
 css = open('src/extra.css', encoding='utf-8').read()
 js = open('src/extra.js', encoding='utf-8').read()
