@@ -9,16 +9,16 @@ def rep(a, b, n=1):
 
 # PWA tags
 rep('<meta name="theme-color" content="#F3F3E9" media="(prefers-color-scheme: light)">',
-    '<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pocketstone">\n<meta name="theme-color" content="#F3F3E9" media="(prefers-color-scheme: light)">')
+    '<link rel="icon" href="/icons/icon.svg" type="image/svg+xml"><link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192"><meta property="og:image" content="https://pocketstone.github-undermost293.workers.dev/icons/icon-512.png"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pocketstone">\n<meta name="theme-color" content="#F3F3E9" media="(prefers-color-scheme: light)">')
 # profiles: storage key per person
 rep("const KEY='pebble.v1';", "const KEY='pebble.v1';let PROF=(()=>{try{return localStorage.getItem('pebble.profile')||'me'}catch(e){return 'me'}})();const PKEY=()=>PROF==='me'?KEY:KEY+'.p.'+PROF;")
 rep("try{S=norm(JSON.parse(localStorage.getItem(KEY)||'null'))}", "try{S=norm(JSON.parse(localStorage.getItem(PKEY())||'null'))}")
-rep("function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}", "function saveLocal(){try{localStorage.setItem(PKEY(),JSON.stringify(S))}catch(e){}}")
+rep("localStorage.setItem(KEY,JSON.stringify(", "localStorage.setItem(PKEY(),JSON.stringify(", 2)
 # renewal details from /api/me
 rep("cancelled:!!j.cancelled,credits:j.credits||null});", "cancelled:!!j.cancelled,credits:j.credits||null,renewAt:j.renewAt||0,price:j.price||null,manage:j.manage||''});")
 # open offline when the account was recently confirmed
-rep("try{cfg=await (await fetch('/api/config',{cache:'no-store'})).json()}catch(e){gate('error');return}", "try{cfg=await (await fetch('/api/config',{cache:'no-store'})).json()}catch(e){if(offlineOpen())return;gate('error');return}")
-rep("}catch(e){console.error(e);gate('error',tr('Sign-in couldn’t load. Check your connection and try again.'));return}", "}catch(e){console.error(e);if(offlineOpen())return;gate('error',tr('Sign-in couldn’t load. Check your connection and try again.'));return}")
+rep("try{cfg=await (await fetch('/api/config',{cache:'no-store'})).json()}catch(e){fail();return}", "try{cfg=await (await fetch('/api/config',{cache:'no-store'})).json()}catch(e){if(offlineOpen())return;fail();return}")
+rep("}catch(e){console.error(e);fail(tr('Sign-in couldn’t load. Check your connection and try again.'));return}", "}catch(e){console.error(e);if(offlineOpen())return;fail(tr('Sign-in couldn’t load. Check your connection and try again.'));return}")
 # list header shows when you'd finish
 rep("(rem?' · '+esc(trf('about {t} left',{t:fmt(rem)})):'')", "(rem?' · '+esc(trf('about {t} left',{t:fmt(rem)}))+' · '+esc(trf('done around {t}',{t:etaAt(rem)})):'')")
 # reminders while open: the switch label no longer implies that is the only kind
@@ -47,6 +47,9 @@ rep("['Renews every month','Cancel anytime']", "['Every tool included','Cancel a
 rep("Every plan has all {n} tools and 300 AI credits a month, and starts with 7 days free. Pay longer, pay less.", "Every plan has all {n} tools and 300 AI credits a month. The 3-month and yearly plans start with 7 days free.")
 rep('''<span class="ribbon">${esc(tr(best?'Best value · 7 days free':'7 days free'))}</span><h3>${esc(tr(n))}</h3><div class="price">${p}''', '''${save?`<span class="ribbon">${esc(tr(best?'Best value · 7 days free':'7 days free'))}</span>`:''}<h3>${esc(tr(n))}</h3><div class="price">${p}''')
 rep('''data-g="up" type="button">${esc(tr('Start 7 days free'))}</button></div>`,''', '''data-g="up" type="button">${esc(tr(save?'Start 7 days free':'Choose monthly'))}</button></div>`,''')
+# Changing plan: Gumroad keeps each plan as its own subscription, so say so before someone pays for two.
+rep("<div class=\"plans\">\n<div class=\"plan\"><h3 aria-level=\"2\">${esc(tr('Monthly'))}", "${AUTH.ok&&['month','quarter','year'].includes(AUTH.plan)&&!AUTH.cancelled?`<div class=\"note swap\"><p>${esc(trf('You’re on the {p} plan. A new plan is a separate subscription, so cancel your current one too, or you’ll pay for both.',{p:tr(PLANLAB[AUTH.plan]||AUTH.plan)}))}</p><p><a href=\"${esc(AUTH.manage||'https://app.gumroad.com/library')}\" target=\"_blank\" rel=\"noopener\">${esc(tr('Cancel my current plan in Gumroad'))}</a></p></div>`:''}<div class=\"plans\">\n<div class=\"plan\"><h3 aria-level=\"2\">${esc(tr('Monthly'))}")
+rep("${esc(tr('Already paid? Link your purchase'))}</button></p>${who}", "${esc(tr('Already paid? Link your purchase'))}</button>${AUTH.ok?` · <button class=\"linkbtn\" data-g=\"close\" type=\"button\">${esc(tr('Back to Pocketstone'))}</button>`:''}</p>${who}")
 # modules
 css = open('src/extra.css', encoding='utf-8').read()
 js = open('src/extra.js', encoding='utf-8').read()

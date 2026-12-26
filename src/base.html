@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#F3F3E9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#F3F3E9" media="(prefers-color-scheme: dark)">
 <title>Pocketstone · small tools</title>
+<meta name="description" content="Pocketstone breaks a job that feels too big into small steps, then shows you one step at a time. Lists, focus, routines and plain-words helpers for overwhelmed and neurodivergent people.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Pocketstone"><meta property="og:title" content="Pocketstone: too big? Make it small."><meta property="og:description" content="Type the thing you keep putting off. Get small steps you can start in two minutes."><meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Anton&family=Caveat:wght@500&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Lexend:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -57,7 +59,7 @@ button{cursor:pointer}
 .nav a:hover{background:var(--sand)}
 .nav a[aria-current=page]{background:var(--ink);color:var(--on);font-weight:700;border-radius:26px 22px 25px 20px/24px 26px 21px 25px;padding-top:9px;padding-bottom:9px}
 .nav a[aria-current=page] .i{color:inherit}
-.nav a[aria-current=page] em{display:block;opacity:.78}
+.nav a[aria-current=page] em{display:block}
 .sync{margin-top:auto;font-size:13px;color:var(--mute);padding:8px 10px 0;display:flex;gap:8px;align-items:center}
 .sync i{width:9px;height:8px;border-radius:var(--peb);background:var(--edge);flex:none}
 .sync.on i{background:var(--ok)}
@@ -122,7 +124,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--ink);outline:3px soli
 .tabs{display:flex;gap:4px;overflow-x:auto;margin:30px 0 14px;padding:0 2px;border-bottom:1px solid var(--line)}
 .tab{min-height:44px;padding:0 14px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;font-weight:700;white-space:nowrap;color:var(--mute);display:inline-flex;align-items:center}
 .tab:hover{color:var(--ink)}
-.tab[aria-selected=true]{border-bottom-color:var(--ink);color:var(--ink)}
+.tab[aria-pressed=true]{border-bottom-color:var(--ink);color:var(--ink)}
 .lhead{display:grid;gap:12px;margin-bottom:12px}
 .lname{font-size:28px;outline:none;border-radius:6px}
 .lname[contenteditable=true]{box-shadow:0 0 0 2px var(--ink);padding:0 6px}
@@ -236,8 +238,9 @@ textarea:focus,input:focus,select:focus{border-color:var(--ink);outline:3px soli
 .ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
 .ring circle{transition:stroke-dashoffset .9s linear}
 .ring b{font-family:var(--disp);font-weight:500;font-size:40px;font-variant-numeric:lining-nums tabular-nums}
+.skip{position:fixed;left:12px;top:-80px;z-index:60;background:var(--ink);color:var(--on);padding:12px 18px;border-radius:4px;font-weight:700}.skip:focus{top:12px}
 .next{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute)}
-.next ol{margin-top:6px}
+.next ol{margin-top:6px}.next li{overflow-wrap:anywhere}
 #toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,180%);background:var(--ink);color:var(--on);padding:12px 18px;border-radius:8px;font-weight:700;transition:transform .28s cubic-bezier(.2,.9,.3,1.15);z-index:60;max-width:calc(100vw - 32px)}
 #toast.show{transform:translate(-50%,0)}
 #toast a{color:inherit;margin-left:8px}
@@ -567,7 +570,7 @@ textarea,input[type=text],input[type=time],input[type=number],select{background:
 .btn.pri:hover,.plan.best .btn.pri:hover{background:light-dark(#B8261C,#ff8a7f);border-color:light-dark(#B8261C,#ff8a7f)}
 .btn.dk{background:transparent;border:1px solid var(--ink);color:var(--ink);box-shadow:none}.btn.dk:hover{background:var(--ink);color:var(--paper)}
 .chips button{background:transparent}.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.tab[aria-selected=true]{border-bottom-color:var(--red)}
+.tab[aria-pressed=true]{border-bottom-color:var(--red)}
 .prog i{background:var(--red)}
 .ring{color:var(--red)}
 .ribbon,:root .plan.best .ribbon{background:var(--redb);color:var(--redbt);border-radius:2px;font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.05em}
@@ -580,7 +583,7 @@ body.calm{--red:light-dark(#C8483E,#E0685E)}
 /* ---------- landing ---------- */
 .land{font-family:var(--sans);background:var(--paper);overflow-x:visible}
 #gate{overflow-x:hidden}
-.land section,.land footer{scroll-margin-top:72px}
+.land section,.land .xfoot{scroll-margin-top:72px}
 .xlink{font:500 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--redt);background:none;border:0;padding:10px 2px;cursor:pointer;white-space:nowrap}
 .xlink:hover{text-decoration:underline;text-underline-offset:3px}
 .xnav{position:fixed;inset:0 0 auto 0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:14px clamp(18px,3vw,40px);background:var(--paper);border-bottom:1px solid transparent;transition:border-color .2s}
@@ -608,7 +611,7 @@ body.calm{--red:light-dark(#C8483E,#E0685E)}
 .xstage .chips button[aria-pressed=true]{background:var(--ink)}
 .xstage .boulder{background:var(--red);color:#fff;box-shadow:inset 0 -14px 0 #0000001f}
 .xstage .boulder b{text-transform:uppercase;font-size:clamp(30px,2.8vw,42px);line-height:.95}
-.xstage .boulder small{color:#fff;opacity:.92}
+.xstage .boulder small{color:#fff;opacity:1;font-size:19px;font-weight:700;max-width:19ch;line-height:1.25}
 .xstage .bits{background:var(--paper)}
 .xstage .bfoot{justify-content:center}
 .xstage [data-demo=break]{background:var(--redb);border-color:var(--redb);color:var(--redbt)}
@@ -670,7 +673,7 @@ body.calm .xlist li{filter:none!important;opacity:1!important}
  .xnav nav{display:none}
  .xhero{display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-height:0;padding-top:84px}
  .hx{display:block}.hx span{display:inline;font-size:clamp(58px,17vw,96px)}.hx .w2::before{content:"\A";white-space:pre}
- .xtw{font-size:20px;margin:6px 0 0}.xcap{margin:0}
+ .xtw{font-size:20px;color:var(--redt);margin:6px 0 0}.xcap{margin:0}
  .xstage{width:100%;margin-top:18px}.xscrib{inset:-4% -4%;width:108%}
  .xtools,.xfaq{grid-template-columns:1fr}.xtl{position:static;text-align:left;justify-items:start}
  .xhow h2{position:static;margin-bottom:30px}.xcards{flex-direction:column;align-items:center;margin-top:0;gap:22px;padding-bottom:12vh}
@@ -681,16 +684,17 @@ body.calm .xlist li{filter:none!important;opacity:1!important}
 </style>
 </head>
 <body>
+<a class="skip" href="#main" id="skip">Skip to the tool</a>
 <aside class="rail">
  <a class="brand" href="#todo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 31c0-8.5 6.5-14.5 15.5-14.5S35 22 35 30s-7 12.5-16 12.5S4 39 4 31z" fill="currentColor"/><ellipse cx="38.5" cy="17" rx="6.4" ry="5.2" transform="rotate(-16 38.5 17)" fill="#0F372B"/><ellipse cx="26" cy="8.5" rx="3.3" ry="2.7" transform="rotate(12 26 8.5)" fill="#E33529"/></svg><span><b>Pocketstone</b><small>Small tools for when things feel too big</small></span></a>
  <nav class="nav" id="nav" aria-label="Tools"></nav>
  <p class="sync" id="sync"><i></i><span id="synct">Saved in this browser</span></p>
 </aside>
 <div class="colmain">
- <div id="aibar" class="aibar" hidden>The AI helpers work when this page is open on claude.ai and you’re signed in. Your lists, Focus mode and timers work anywhere.</div>
+ <div id="aibar" class="aibar" role="region" aria-label="Notice" hidden>The AI helpers work when this page is open on claude.ai and you’re signed in. Your lists, Focus mode and timers work anywhere.</div>
  <main id="main"></main>
 </div>
-<div id="gate" hidden aria-live="polite"></div>
+<div id="gate" role="main" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 {
@@ -720,13 +724,33 @@ const DSET={lang:'auto',size:2,font:'Geist',space:false,calm:false,sound:true,em
 function mk(text,min){return{id:uid(),text:String(text??'').trim(),done:false,open:false,est:num(min),kids:[],emo:'',due:'',at:'',rep:'',note:''}}
 function sampleItems(){const k=mk('Clean the kitchen');k.open=true;k.kids=[['Put on music or a podcast',1],['Clear everything off the counters',5],['Load the dishwasher or wash up',15],['Wipe the counters and stove',8],['Take out the trash',3],['Sweep the floor',7]].map(([t,m])=>mk(t,m));k.kids[0].done=true;
  const d=mk('Reply to the dentist about Thursday',5);d.due=ymd(new Date());const p=mk('Plan meals for the week',20);p.rep='w';p.due=ymd(new Date(Date.now()+2*864e5));return[k,d,p]}
-function defaults(){return{v:2,lists:[{id:'l1',name:'Home',items:sampleItems()}],active:'l1',spice:3,hist:{},sample:true,updated:0,set:{...DSET},log:[],tpl:[]}}
-function norm(x){const s=Object.assign(defaults(),x||{});s.set=Object.assign({...DSET},s.set||{});if(!Array.isArray(s.log))s.log=[];if(!Array.isArray(s.tpl))s.tpl=[];if(!Array.isArray(s.lists)||!s.lists.length)s.lists=[{id:'l1',name:'Home',items:[]}];return s}
+function defaults(){return{v:2,lists:[{id:'l1',name:'Home',items:sampleItems()}],active:'l1',spice:3,hist:{},sample:true,updated:0,set:{...DSET},log:[],tpl:[],routines:[],habits:[],moods:[],cal:[],pal:{name:'Pip'}}}
+// Everything that enters the app from outside (a backup, another device, a shared link) is rebuilt field by field, so odd or hostile data can't break a screen or run code.
+const vStr=(v,n=2000)=>v==null||typeof v==='object'?'':String(v).slice(0,n);
+const vDay=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:'',vTime=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v)?v:'';
+const vArr=v=>Array.isArray(v)?v.filter(x=>x!=null):[],vObj=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)):[];
+function vId(v,seen){v=vStr(v,60);if(!/^[\w:.-]+$/.test(v)||(seen&&seen.has(v)))v=uid();if(seen)seen.add(v);return v}
+function vItem(x,seen,deep=0){const o={id:vId(x.id,seen),text:vStr(x.text,4000),done:!!x.done,open:!!x.open,est:Math.min(num(x.est),14400),kids:deep<8?vObj(x.kids).map(k=>vItem(k,seen,deep+1)):[],emo:vStr(x.emo,16),due:vDay(x.due),at:vTime(x.at),rep:['d','wd','w','m'].includes(x.rep)?x.rep:'',note:vStr(x.note,8000)};
+ if(num(x.act))o.act=num(x.act);if(x.fired)o.fired=vStr(x.fired,40);if(num(x.dom)&&num(x.dom)<32)o.dom=num(x.dom);return o}
+function norm(x){const s=Object.assign(defaults(),x&&typeof x==='object'?x:{}),seen=new Set(),ls=new Set(),set=s.set&&typeof s.set==='object'?s.set:{};
+ s.set={...DSET};for(const k in DSET){const v=set[k];if(v===undefined||typeof v!==typeof DSET[k])continue;s.set[k]=typeof v==='string'?vStr(v,40).replace(/[<>"'&]/g,''):v}
+ s.set.size=Math.min(num(s.set.size),4);if('ckAt' in DSET)s.set.ckAt=vTime(s.set.ckAt)||'09:00';
+ s.spice=Math.max(1,Math.min(5,num(s.spice)||3));s.updated=num(s.updated);s.sample=!!s.sample;s.ck=vDay(s.ck);
+ s.lists=vObj(s.lists).map(l=>({id:vId(l.id,ls),name:vStr(l.name,120)||'List',items:vObj(l.items).map(i=>vItem(i,seen))}));
+ if(!s.lists.length)s.lists=[{id:'l1',name:'Home',items:[]}];if(!s.lists.some(l=>l.id===s.active))s.active=s.lists[0].id;
+ s.log=vObj(s.log).map(w=>{const o={id:vStr(w.id,60).replace(/[^\w:.-]/g,'')||uid(),t:num(w.t),x:vStr(w.x,400),e:vStr(w.e,16),l:vStr(w.l,120)};if(num(w.p))o.p=num(w.p);if(num(w.a))o.a=num(w.a);return o}).filter(w=>w.t>0&&w.t<8e15);
+ s.tpl=vObj(s.tpl).map(t=>({...t,n:vStr(t.n,120),e:vStr(t.e,16),s:vArr(t.s).filter(Array.isArray).map(z=>[vStr(z[0],400),num(z[1])])}));
+ const rs=new Set();s.routines=vObj(s.routines).map(r=>({id:vId(r.id,rs),name:vStr(r.name,120),emo:vStr(r.emo,16),steps:vObj(r.steps).map(z=>({t:vStr(z.t,400),m:Math.min(num(z.m),1440)})).filter(z=>z.t),at:vTime(r.at),days:[...new Set(vArr(r.days).map(num).filter(d=>d<7))]})).filter(r=>r.steps.length);
+ s.habits=vObj(s.habits).map(h=>({id:vId(h.id,rs),name:vStr(h.name,80),per:Math.max(1,Math.min(7,num(h.per)||3)),at:vTime(h.at),log:[...new Set(vArr(h.log).map(vDay).filter(Boolean))]}));
+ s.moods=vObj(s.moods).map(m=>({d:vDay(m.d),t:num(m.t),e:Math.min(num(m.e),4),m:Math.min(num(m.m),4),n:vStr(m.n,300)})).filter(m=>m.d);
+ s.cal=vObj(s.cal).map(c=>({d:vDay(c.d),s:vTime(c.s),e:vTime(c.e),t:vStr(c.t,120)})).filter(c=>c.d&&c.s&&c.e);
+ s.pal={name:vStr(s.pal&&s.pal.name,24)||'Pip'};const h=s.hist&&typeof s.hist==='object'&&!Array.isArray(s.hist)?s.hist:{};s.hist={};for(const k in h)if(/^\w{1,20}$/.test(k))s.hist[k]=vObj(h[k]).filter(e=>e.i&&typeof e.i==='object');
+ return s}
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 let S;
 try{S=norm(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){S=defaults()}
 let REF=null,writing=false,again=false,rt=0;
-function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let FULL=false;function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S));FULL=false}catch(e){try{localStorage.setItem(KEY,JSON.stringify({...S,hist:{}}));FULL=false}catch(er){if(!FULL)toast(tr('This device’s storage is full, so changes may not be kept here. Save a backup in Settings, or delete finished lists.'));FULL=true}}}
 function save(){S.updated=Date.now();saveLocal();clearTimeout(rt);rt=setTimeout(pushRemote,1500)}
 function setSync(on,msg){$('#sync').classList.toggle('on',on);$('#synct').textContent=msg}
 async function pushRemote(){
@@ -840,7 +864,7 @@ function md(s){
  const inl=t=>t.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*\w])\*(?!\s)([^*]+?)\*/g,'$1<em>$2</em>').replace(/`([^`]+)`/g,'<code>$1</code>');
  let h='',list=null;const close=()=>{if(list){h+=`</${list}>`;list=null}};
  for(const l of esc(s).split('\n')){let m;
-  if(m=l.match(/^#{1,6}\s+(.*)/)){close();h+=`<h3>${inl(m[1])}</h3>`}
+  if(m=l.match(/^#{1,6}\s+(.*)/)){close();h+=`<h3 aria-level="2">${inl(m[1])}</h3>`}
   else if(m=l.match(/^\s*[-*•]\s+(.*)/)){if(list!=='ul'){close();h+='<ul>';list='ul'}h+=`<li>${inl(m[1])}</li>`}
   else if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){if(list!=='ol'){close();h+='<ol>';list='ol'}h+=`<li>${inl(m[1])}</li>`}
   else if(!l.trim())close();
@@ -862,11 +886,11 @@ function dueLabel(it){if(!it.due)return null;const n=ddiff(it.due);let t;
  else if(n<7)t=pd(it.due).toLocaleDateString(loc(),{weekday:'long'});
  else t=pd(it.due).toLocaleDateString(loc(),{month:'short',day:'numeric'});
  if(it.at)t+=' · '+fmtTime(it.at);return{t,c:n<0?'over':n===0?'tod':''}}
-function nextDue(s,rep){const base=ddiff(s)<0?pd(today()):pd(s);const d=new Date(base);
+function nextDue(s,rep,dom){const base=ddiff(s)<0?pd(today()):pd(s);const d=new Date(base);
  if(rep==='d')d.setDate(d.getDate()+1);
  else if(rep==='wd'){do d.setDate(d.getDate()+1);while(d.getDay()===0||d.getDay()===6)}
  else if(rep==='w')d.setDate(d.getDate()+7);
- else if(rep==='m')d.setMonth(d.getMonth()+1);
+ else if(rep==='m'){const last=(y,m)=>new Date(y,m+1,0).getDate(),day=dom>d.getDate()&&d.getDate()===last(d.getFullYear(),d.getMonth())?dom:d.getDate();d.setDate(1);d.setMonth(d.getMonth()+1);d.setDate(Math.min(day,last(d.getFullYear(),d.getMonth())))}
  return ymd(d)}
 
 /* ---------- AI ---------- */
@@ -894,7 +918,7 @@ async function ai(prompt,{tier='default',json=true,onText}={}){
 function errMsg(e){const c=e&&e.code;
  if(c==='not_granted')return tr('The AI helper needs your permission. Allow it when the page asks, then try again.');
  if(c==='rate_limited')return tr('Lots of requests just now. Give it a few seconds and try again.');
- if(e instanceof SyntaxError)return tr('The answer came back garbled. Try again.');
+ if(e instanceof SyntaxError||e instanceof TypeError)return tr('The answer came back garbled. Try again.');
  return(e&&e.message)||tr('Something went wrong. Try again.')}
 const LOADER=()=>`<div class="loader"><span class="peb"><i></i><i></i><i></i></span>${esc(tr('Thinking it through…'))}</div>`;
 async function run(btn,out,fn){
@@ -936,13 +960,13 @@ function setDone(it,v){it.done=v;(it.kids||[]).forEach(k=>setDone(k,v))}
 function fixParents(anc){for(let j=anc.length-1;j>=0;j--){const p=anc[j];if(p.kids&&p.kids.length)p.done=p.kids.every(k=>k.done)}}
 function walkAll(arr,fn){arr.forEach(it=>{fn(it);walkAll(it.kids||[],fn)})}
 function allItems(){const out=[];S.lists.forEach(l=>{const w=(arr,anc)=>arr.forEach(it=>{out.push({it,anc,list:l});w(it.kids||[],anc.concat(it))});w(l.items,[])});return out}
-function fresh(items){return(items||[]).filter(x=>x&&x.text!=null).map(it=>({...mk(it.text,it.est),emo:String(it.emo||''),due:/^\d{4}-\d\d-\d\d$/.test(it.due||'')?it.due:'',at:/^\d\d:\d\d$/.test(it.at||'')?it.at:'',rep:REPN[it.rep]?it.rep:'',note:String(it.note||''),done:!!it.done,open:!!it.open,kids:fresh(it.kids)}))}
+function fresh(items){return(items||[]).filter(x=>x&&x.text!=null).map(it=>({...mk(it.text,it.est),emo:String(it.emo||''),due:/^\d{4}-\d\d-\d\d$/.test(it.due||'')?it.due:'',at:/^\d\d:\d\d$/.test(it.at||'')?it.at:'',rep:REPN[it.rep]?it.rep:'',note:String(it.note||''),done:!!it.done,open:!!it.open,kids:fresh(vObj(it.kids))}))}
 function cloneFresh(it){const c=fresh([JSON.parse(JSON.stringify(it))])[0];walkAll([c],x=>x.done=false);return c}
 function logWin(it,list){S.log.push({id:it.id,t:Date.now(),x:it.text,e:it.emo||'',l:list?list.name:''});if(S.log.length>800)S.log=S.log.slice(-800)}
 function unlog(id){const t0=pd(today()).getTime();S.log=S.log.filter(w=>!(w.id===id&&w.t>=t0))}
 function complete(Lc,v,list){
  pushUndo();setDone(Lc.it,v);fixParents(Lc.anc);
- if(v){logWin(Lc.it,list);if(Lc.it.rep&&Lc.it.due){const c=cloneFresh(Lc.it);c.due=nextDue(Lc.it.due,Lc.it.rep);Lc.it.rep='';Lc.arr.splice(Lc.i+1,0,c);toast(trf('Done. Next one is set for {d}.',{d:dueLabel(c).t}))}}
+ if(v){logWin(Lc.it,list);if(Lc.it.rep&&Lc.it.due){const c=cloneFresh(Lc.it);if(Lc.it.rep==='m')c.dom=Math.max(Lc.it.dom||0,pd(Lc.it.due).getDate());c.due=nextDue(Lc.it.due,Lc.it.rep,Lc.it.dom);Lc.it.rep='';Lc.arr.splice(Lc.i+1,0,c);toast(trf('Done. Next one is set for {d}.',{d:dueLabel(c).t}))}}
  else unlog(Lc.it.id);
  save();
 }
@@ -978,19 +1002,66 @@ ${todo.map((x,i)=>`${i+1}. ${x.text}`).join('\n')}
 Return only JSON: {"min":[${todo.map(()=>'n').join(',')}]} with one whole number per task, in the same order.`,{tier:'quick'});
  const a=r.min||[];pushUndo();todo.forEach((x,i)=>{const v=num(a[i]);if(v>0)x.est=v});save();
 }
+// Dates and times in plain English are read on the device: instant, free, and it works offline.
+const WD=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'],MN=['january','february','march','april','may','june','july','august','september','october','november','december'];
+function readWhen(src,now=new Date()){
+ let t=' '+String(src).replace(/\s+/g,' ').trim()+' ',due='',at='',rep='';const base=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ const plus=n=>{const d=new Date(base);d.setDate(d.getDate()+n);return ymd(d)};const cut=(re,f)=>{const m=t.match(re);if(!m)return false;const r=f(m);if(r===false)return false;t=t.slice(0,m.index)+' '+t.slice(m.index+m[0].length);return true};
+ const DW='(sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:s|nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?)',MO='(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?';
+ const wi=x=>WD.findIndex(w=>w.startsWith(x.slice(0,3).toLowerCase())),mi=x=>MN.findIndex(w=>w.startsWith(x.slice(0,3).toLowerCase()));
+ const T1='(?=[ ,.!:]*(?:$|(?:at |@ ?|by )?\\d{1,2}(?:[:.]\\d\\d)? ?(?:am|pm|a\\.m\\.|p\\.m\\.)|(?:at |@ ?)\\d|\\d{1,2}:\\d\\d|(?:at )?(?:noon|midday)\\b))';
+ const time=()=>cut(/ (?:at |@ ?|by |from )?(\d{1,2})(?:[:.](\d\d))? ?(am|pm|a\.m\.|p\.m\.)(?=[ ,.!:])/i,m=>{let h=+m[1];const mm=+(m[2]||0);if(h<1||h>12||mm>59)return false;h=h%12+(/^p/i.test(m[3])?12:0);at=String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0')})
+  ||cut(/ (?:at |@ ?|by |from )?([01]?\d|2[0-3]):([0-5]\d)(?=[ ,.!:])/i,m=>{at=m[1].padStart(2,'0')+':'+m[2]})
+  ||cut(/ (?:at |@ ?|by )(noon|midday)(?=[ ,.!:])/i,()=>{at='12:00'})
+  ||cut(/ (?:at |@ ?)(\d{1,2})(?=[ ,.!:]*$)/i,m=>{const h=+m[1];if(h<1||h>12)return false;at=String(h>=8&&h<12?h:h%12+12).padStart(2,'0')+':00'});
+ const day=(y,m,d)=>{if(y==null){y=base.getFullYear();if(new Date(y,m,d)<base)y++}const x=new Date(y,m,d);if(x.getMonth()!==m)return false;due=ymd(x)};
+ const nextWd=(i,wk)=>{let n=(i-base.getDay()+7)%7;if(wk){const toMon=(8-base.getDay())%7||7;n=toMon+(i+6)%7}else if(n===0)n=7;return plus(n)};
+ cut(new RegExp(' every '+DW+'(?=[ ,.!:])','i'),m=>{rep='w';due=nextWd(wi(m[1]));if(wi(m[1])===base.getDay())due=plus(0)})
+ ||cut(/ (?:every weekday|on weekdays)(?=[ ,.!:])/i,()=>{rep='wd';due=[0,6].includes(base.getDay())?nextWd(1):plus(0)})
+ ||cut(/ (?:every ?day|every (?:morning|evening|night)|daily)(?=[ ,.!:]*(?:$|at |@|\d))/i,()=>{rep='d';due=plus(0)})
+ ||cut(/ (?:every week|weekly)(?=[ ,.!:]*(?:$|at |on |@|\d))/i,()=>{rep='w';due=plus(0)})
+ ||cut(/ (?:every month|monthly)(?=[ ,.!:]*(?:$|at |on |@|\d))/i,()=>{rep='m';due=plus(0)});
+ if(cut(/ in (\d{1,3}|an?|half an) (minutes?|mins?|hours?|hrs?)(?=[ ,.!:])/i,m=>{const n=/half/i.test(m[1])?30:(/^an?$/i.test(m[1])?1:+m[1])*(/^h/i.test(m[2])?60:1);const x=new Date(now.getTime()+n*6e4);due=ymd(x);at=String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0')})){}
+ else{
+  const NOT='(?!.*\\b(?:today|tomorrow)\\b)';
+  if(!due||rep==='m')cut(/ (?:on |by |due )?(\d{4})-(\d\d)-(\d\d)(?=[ ,.!:])/i,m=>day(+m[1],+m[2]-1,+m[3]))
+  ||cut(/ (?:on |by |due )?(?:the )?day after tomorrow(?=[ ,.!:])/i,()=>{due=plus(2)})
+  ||cut(/ (?:by |due |for )?(?:tomorrow|tmrw|tmr|tomoz)(?: (morning|afternoon|evening|night))?(?=[ ,.!:])/i,m=>{due=plus(1);if(m[1])at={morning:'09:00',afternoon:'14:00',evening:'18:00',night:'20:00'}[m[1].toLowerCase()]})
+  ||cut(/ (?:by |due |for )?(today|tonight|this (?:morning|afternoon|evening))(?=[ ,.!:])/i,m=>{due=plus(0);if(/night|evening/i.test(m[1])&&now.getHours()<19)at='19:00'})
+  ||cut(/ in (\d{1,3}|an?|two|three|four) (days?|weeks?|months?)(?=[ ,.!:])/i,m=>{const n={a:1,an:1,two:2,three:3,four:4}[m[1].toLowerCase()]||+m[1];if(/^m/i.test(m[2])){const x=new Date(base);const d=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+n);x.setDate(Math.min(d,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));due=ymd(x)}else due=plus(n*(/^w/i.test(m[2])?7:1))})
+  ||cut(/ (?:by |due )?next week(?=[ ,.!:]*$)/i,()=>{due=nextWd(1,true)})
+  ||cut(/ (?:this |at the |on the )weekend(?=[ ,.!:])/i,()=>{due=base.getDay()===6||base.getDay()===0?plus(0):nextWd(6)})
+  ||cut(new RegExp(' (?:(on|by|due|this|next) )(?:(this|next) )?'+DW+'(?=[ ,.!:])','i'),m=>{due=nextWd(wi(m[3]),/next/i.test(m[1]+(m[2]||'')))})
+  ||cut(new RegExp(' '+DW+T1,'i'),m=>{due=nextWd(wi(m[1]))})
+  ||cut(new RegExp(' (?:on |by |due )'+MO+' (\\d{1,2})(?:st|nd|rd|th)?(?:,? (\\d{4}))?(?=[ ,.!:])','i'),m=>day(m[3]?+m[3]:null,mi(m[1]),+m[2]))
+  ||cut(new RegExp(' '+MO+' (\\d{1,2})(?:st|nd|rd|th)?(?:,? (\\d{4}))?'+T1,'i'),m=>day(m[3]?+m[3]:null,mi(m[1]),+m[2]))
+  ||cut(new RegExp(' (?:on |by |due )?(?:the )?(\\d{1,2})(?:st|nd|rd|th)? (?:of )?'+MO+'(?:,? (\\d{4}))?(?=[ ,.!:])','i'),m=>day(m[3]?+m[3]:null,mi(m[2]),+m[1]))
+  ||cut(/ (?:on|by|due) (?:the )?(\d{1,2})(?:st|nd|rd|th)(?=[ ,.!:])/i,m=>{const d=+m[1];if(d<1||d>31)return false;let x=new Date(base.getFullYear(),base.getMonth(),d);for(let i=1;(x<base||x.getDate()!==d)&&i<4;i++)x=new Date(base.getFullYear(),base.getMonth()+i,d);due=ymd(x)})
+  ||cut(/ (?:on|by|due) (\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?(?=[ ,.!:])/i,m=>{const us=/^en-US/i.test(navigator.language||'en-US'),a=+m[1],b=+m[2],M=us?a:b,D=us?b:a;if(M<1||M>12||D<1||D>31)return false;return day(m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):null,M-1,D)});
+  time()}
+ if(at&&!due)due=toM(at)<=now.getHours()*60+now.getMinutes()?plus(1):plus(0);
+ if(!due)return null;
+ let text=t.replace(/\s+/g,' ').replace(/ ([,.!?])/g,'$1').trim().replace(/^[\s,;:.-]+|[\s,;:-]+$/g,'').replace(/ (?:on|at|by|due|for|from)$/i,'').trim();if(!text||/^(?:on|at|by|due)$/i.test(text))return null;
+ return{text,due,at,rep}}
+const toM=a=>{const[h,m]=a.split(':').map(Number);return h*60+m};
+// Other languages: only ask the AI when the task seems to mention a day or a time.
+const DATEISH=/\d|mañana|hoy|esta noche|demain|aujourd|ce soir|morgen|heute|vandaag|amanh|hoje|domani|oggi|jutro|dziś|imorgon|idag|yarın|bugün|завтра|сьогодні|कल|आज|明日|今日|明天|今天|내일|오늘/i;
+const dateish=t=>DATEISH.test(t)||[0,1,2,3,4,5,6].some(i=>{const n=new Date(2026,0,4+i).toLocaleDateString(loc(),{weekday:'long'}).toLowerCase();return t.toLowerCase().includes(n)});
 async function enrich(items){
  if(!(S.set.emoji||S.set.smart)||!items.length)return;
- const d=new Date();
+ if(S.set.smart){let ch=0;items.forEach(x=>{const Lc=locateAny(x.id);if(!Lc||Lc.it.at||(Lc.it.due&&Lc.it.due!==today()))return;const w=readWhen(Lc.it.text);if(!w)return;Object.assign(Lc.it,{text:w.text,due:w.due,at:w.at});if(w.rep)Lc.it.rep=w.rep;ch++});if(ch){save();refresh()}
+  if(!S.set.emoji){if(LC==='en')return;items=items.map(x=>locateAny(x.id)).filter(l=>l&&!l.it.due&&dateish(l.it.text)).map(l=>l.it);if(!items.length)return}}
+ const d=new Date(),t0=items.map(x=>x.text);
  try{const r=await ai(`Today is ${d.toLocaleDateString('en-GB',{weekday:'long'})} ${ymd(d)}. For each task the user typed below:
 ${S.set.smart?'- Pull out any due date or time they mentioned (like "tomorrow", "friday 3pm", "on the 12th", "tonight") into due (YYYY-MM-DD) and time (HH:MM, 24-hour), and remove those words from the text. Leave due and time empty if none was mentioned.':'- Keep the text exactly as typed, and leave due and time empty.'}
 ${S.set.emoji?'- Pick one emoji that fits the task.':'- Leave emoji empty.'}
 - Keep the text in its original language and wording otherwise.
 ${items.map((x,i)=>`${i+1}. ${x.text}`).join('\n')}
 Return only JSON: {"items":[{"text":"…","emoji":"…","due":"","time":""}]} with one entry per task, in the same order.`,{tier:'quick'});
-  const a=r.items||[];let ch=false;
-  items.forEach((x,i)=>{const o=a[i];const Lc=locateAny(x.id);if(!o||!Lc||Lc.it.text!==x.text)return;
+  const a=vArr(r.items);let ch=false;
+  items.forEach((x,i)=>{const o=a[i];const Lc=locateAny(x.id);if(!o||!Lc||Lc.it.text!==t0[i])return;
    if(S.set.emoji&&o.emoji&&!Lc.it.emo){Lc.it.emo=String(o.emoji).slice(0,8);ch=true}
-   if(S.set.smart){if(/^\d{4}-\d\d-\d\d$/.test(o.due||'')&&!Lc.it.due){Lc.it.due=o.due;ch=true}if(/^\d\d:\d\d$/.test(o.time||'')&&!Lc.it.at){Lc.it.at=o.time;if(!Lc.it.due)Lc.it.due=today();ch=true}if(o.text&&String(o.text).trim()&&o.text!==x.text&&(o.due||o.time)){Lc.it.text=String(o.text).trim();ch=true}}});
+   if(S.set.smart){if(/^\d{4}-\d\d-\d\d$/.test(o.due||'')&&!Lc.it.due){Lc.it.due=o.due;ch=true}if(/^\d\d:\d\d$/.test(o.time||'')&&!Lc.it.at){Lc.it.at=o.time;if(!Lc.it.due)Lc.it.due=today();ch=true}if(o.text&&String(o.text).trim()&&o.text!==t0[i]&&(o.due||o.time)){Lc.it.text=String(o.text).trim();ch=true}}});
   if(ch){save();refresh()}}catch(e){}
 }
 
@@ -1026,7 +1097,7 @@ Return only JSON: {"name":"…","steps":["…"]} with the same number of steps.`
 const enc=s=>{const b=new TextEncoder().encode(s);let x='';for(let i=0;i<b.length;i+=8192)x+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(x)};
 const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
 const listCode=l=>'PEBBLE1:'+enc(JSON.stringify({n:l.name,i:l.items}));
-function addSharedList(name,items){pushUndo();const l={id:uid(),name:String(name||tr('Shared list')).slice(0,60),items:fresh(items)};S.lists.push(l);S.active=l.id;save();return l}
+function addSharedList(name,items){pushUndo();const l={id:uid(),name:String(name||tr('Shared list')).slice(0,60),items:fresh(vObj(items))};S.lists.push(l);S.active=l.id;save();return l}
 function countItems(arr){let n=0;walkAll(arr||[],()=>n++);return n}
 function parseChecklist(text){
  const lines=text.replace(/\r/g,'').split('\n');let name='';const root=[];const stack=[{d:-1,kids:root}];
@@ -1089,13 +1160,13 @@ ${d&&!it.done?`<span class="due ${d.c}">${esc(d.t)}</span>`:''}${has&&!open?`<sp
 <span class="acts"><button class="ib wand" data-a="break" type="button" title="Break it down" aria-label="Break it down">${ico('wand')}</button><button class="ib" data-a="sub" type="button" title="Add a step" aria-label="Add a step">${ico('plus')}</button><button class="ib" data-a="more" type="button" title="Date, notes and more" aria-label="Date, notes and more" aria-expanded="${OPENMORE===it.id}">${ico('dots')}</button><button class="ib" data-a="del" type="button" title="Delete" aria-label="Delete">${ico('trash')}</button></span>
 </div>${OPENMORE===it.id?moreHTML(it):''}${has&&open?`<ul>${it.kids.map(k=>itemHTML(k,q)).join('')}</ul>`:''}</li>`;
 }
-function renderTabs(){const el=$('#tabs');if(!el)return;el.innerHTML=S.lists.map(l=>`<button class="tab" role="tab" type="button" aria-selected="${l.id===S.active}" data-l="${l.id}" data-nt>${esc(l.name)}</button>`).join('')+`<button class="tab" type="button" id="newList" aria-label="New list" title="New list">${ico('plus')}</button>`}
+function renderTabs(){const el=$('#tabs');if(!el)return;el.innerHTML=S.lists.map(l=>`<button class="tab" type="button" aria-pressed="${l.id===S.active}" data-l="${l.id}" data-nt>${esc(l.name)}</button>`).join('')+`<button class="tab" type="button" id="newList" aria-label="New list" title="New list">${ico('plus')}</button>`}
 function tplPanel(){
  const all=[...S.tpl.map(t=>({...t,mine:true})),...TPL];const sel=TPLSEL!=null?all[TPLSEL]:null;
- return `<div class="panel"><div class="row between"><h3>${esc(tr('Templates'))}</h3><button class="btn sm ghost" data-t="tplclose" type="button">${esc(tr('Close'))}</button></div>
+ return `<div class="panel"><div class="row between"><h3 aria-level="2">${esc(tr('Templates'))}</h3><button class="btn sm ghost" data-t="tplclose" type="button">${esc(tr('Close'))}</button></div>
 <p class="hint">${esc(tr('Common jobs, already broken down. Pick one to preview it.'))}</p>
 <div class="tpls">${all.map((t,k)=>`<button type="button" class="tpl" data-tp="${k}" aria-pressed="${k===TPLSEL}"><b>${esc(t.e||'📋')}</b><span>${esc(t.mine?t.n:tr(t.n))}<em>${esc(t.mine?tr('Your template'):trf('{n} steps',{n:t.s.length}))}</em></span></button>`).join('')}</div>
-${sel?`<div class="card col"><h3>${esc(sel.e||'')} ${esc(sel.mine?sel.n:tr(sel.n))}</h3><ol>${sel.s.map(s=>`<li>${esc(s[0])}${s[1]?` <span class="est">${fmt(s[1])}</span>`:''}</li>`).join('')}</ol><div class="row"><button class="btn pri sm" data-t="tpladd" type="button">${ico('plus')}${esc(tr('Add to this list'))}</button><button class="btn sm" data-t="tplnew" type="button">${esc(tr('Add as a new list'))}</button>${sel.mine?`<button class="btn sm ghost" data-t="tpldel" type="button">${ico('trash')}${esc(tr('Delete template'))}</button>`:''}</div></div>`:''}
+${sel?`<div class="card col"><h3 aria-level="2">${esc(sel.e||'')} ${esc(sel.mine?sel.n:tr(sel.n))}</h3><ol>${sel.s.map(s=>`<li>${esc(s[0])}${s[1]?` <span class="est">${fmt(s[1])}</span>`:''}</li>`).join('')}</ol><div class="row"><button class="btn pri sm" data-t="tpladd" type="button">${ico('plus')}${esc(tr('Add to this list'))}</button><button class="btn sm" data-t="tplnew" type="button">${esc(tr('Add as a new list'))}</button>${sel.mine?`<button class="btn sm ghost" data-t="tpldel" type="button">${ico('trash')}${esc(tr('Delete template'))}</button>`:''}</div></div>`:''}
 <div class="row"><button class="btn sm" data-t="tplsave" type="button">${ico('tpl')}${esc(tr('Save this list as a template'))}</button></div></div>`}
 function renderTree(){
  const el=$('#listcard');if(!el)return;
@@ -1135,13 +1206,13 @@ async function shareList(){
  else if(db){try{const id=uid()+uid();await db.doc('shares/'+id).set({json:JSON.stringify({n:L0.name,i:L0.items}),name:L0.name,t:Date.now()});link=APP_URL+'#s-'+id}catch(e){why=tr('A share link couldn’t be made right now, but the code below works.')}}
  else why=tr('Share links work when Pocketstone is open on claude.ai. The code below works anywhere.');
  CLIP.set('slink',link);CLIP.set('scode',code);
- SHAREBOX=`<div class="panel"><div class="row between"><h3>${esc(trf('Share “{l}”',{l:L0.name}))}</h3><button class="btn sm ghost" data-t="shareclose" type="button">${esc(tr('Close'))}</button></div>
+ SHAREBOX=`<div class="panel"><div class="row between"><h3 aria-level="2">${esc(trf('Share “{l}”',{l:L0.name}))}</h3><button class="btn sm ghost" data-t="shareclose" type="button">${esc(tr('Close'))}</button></div>
 ${link?`<div class="f"><span class="lab">${esc(tr('Link'))}</span><div class="codebox" data-nt>${esc(link)}</div><div class="row"><button class="btn sm pri" data-clip="slink" type="button">${ico('copy')}${esc(tr('Copy link'))}</button></div><p class="hint">${esc(tr('The link shows a copy of this list as it is now.'))}</p></div>`:`<p class="hint">${esc(why)}</p>`}
 <div class="f"><span class="lab">${esc(tr('Share code'))}</span><div class="codebox" data-nt>${esc(code.slice(0,400))}${code.length>400?'…':''}</div><div class="row"><button class="btn sm" data-clip="scode" type="button">${ico('copy')}${esc(tr('Copy code'))}</button></div><p class="hint">${esc(tr('Anyone with Pocketstone can paste this code into Settings → Import to get a copy.'))}</p></div></div>`;
  renderTree();
 }
-function showShared(d,box){const n=countItems(d.i);
- box.innerHTML=`<div class="panel"><h3>${esc(tr('Someone shared a list with you'))}</h3><p><b data-nt>${esc(d.n)}</b> · ${esc(trf('{n} items',{n}))}</p><ul data-nt>${(d.i||[]).slice(0,8).map(x=>`<li>${esc((x.emo?x.emo+' ':'')+x.text)}</li>`).join('')}</ul><div class="row"><button class="btn pri" id="shadd" type="button">${ico('plus')}${esc(tr('Add to my lists'))}</button><button class="btn ghost" id="shno" type="button">${esc(tr('No thanks'))}</button></div></div>`;
+function showShared(d,box){d={n:vStr(d&&d.n,120)||tr('Shared list'),i:vObj(d&&d.i).map(x=>vItem(x))};const n=countItems(d.i);
+ box.innerHTML=`<div class="panel"><h3 aria-level="2">${esc(tr('Someone shared a list with you'))}</h3><p><b data-nt>${esc(d.n)}</b> · ${esc(trf('{n} items',{n}))}</p><ul data-nt>${(d.i||[]).slice(0,8).map(x=>`<li>${esc((x.emo?x.emo+' ':'')+x.text)}</li>`).join('')}</ul><div class="row"><button class="btn pri" id="shadd" type="button">${ico('plus')}${esc(tr('Add to my lists'))}</button><button class="btn ghost" id="shno" type="button">${esc(tr('No thanks'))}</button></div></div>`;
  $('#shadd').onclick=()=>{addSharedList(d.n,d.i);box.hidden=true;history.replaceState(null,'','#todo');renderTabs();renderTree();toast(trf('Added “{l}”',{l:d.n}))};
  $('#shno').onclick=()=>{box.hidden=true;history.replaceState(null,'','#todo')}}
 async function loadShare(id){
@@ -1160,7 +1231,7 @@ html:()=>`${H('Break it down','Add anything that feels too big. Tap the wand and
 <div class="card col"><div class="addbar"><div class="ta"><textarea id="newItem" rows="1" placeholder="Add a task, or paste several, one per line"></textarea>${MIC('newItem')}</div>
 <div class="row"><button class="btn" id="addBtn" type="button">${ico('plus')}Add</button><button class="btn pri" id="addBreak" type="button">${ico('wand')}Add and break down</button></div></div>
 ${SEG('spice','Step size',SP,S.spice,true)}</div>
-<div class="tabs" role="tablist" id="tabs" aria-label="Lists"></div><div class="card listcard" id="listcard"></div>`,
+<div class="tabs" role="group" id="tabs" aria-label="Lists"></div><div class="card listcard" id="listcard"></div>`,
 bind(m){
  renderTabs();renderTree();
  if(SHAREID){const id=SHAREID;SHAREID=null;loadShare(id)}
@@ -1239,7 +1310,7 @@ function renderToday(){
  const g={over:[],tod:[],tom:[],week:[],later:[]};all.forEach(x=>{const n=ddiff(x.it.due);(n<0?g.over:n===0?g.tod:n===1?g.tom:n<7?g.week:g.later).push(x)});
  Object.values(g).forEach(a=>a.sort((p,q)=>(p.it.due+(p.it.at||'99')).localeCompare(q.it.due+(q.it.at||'99'))));
  const doneToday=S.log.filter(w=>w.t>=pd(today()).getTime()).length;const nod=allItems().filter(x=>x.it.text&&!x.it.due&&!x.it.done&&!x.anc.length).length;
- const sec=(k,title,extra='')=>g[k].length?`<div class="card col"><div class="row between"><h3>${esc(tr(title))}</h3>${extra}</div><ul class="trows">${g[k].map(todayRow).join('')}</ul></div>`:'';
+ const sec=(k,title,extra='')=>g[k].length?`<div class="card col"><div class="row between"><h3 aria-level="2">${esc(tr(title))}</h3>${extra}</div><ul class="trows">${g[k].map(todayRow).join('')}</ul></div>`:'';
  el.innerHTML=`<div class="res">
 ${!all.length?`<div class="card col"><h2 class="big">${esc(tr('Nothing has a date yet.'))}</h2><p class="hint">${esc(tr('Give tasks a date from the ••• button in Break it down, or type it naturally, like “pay rent on the 1st”.'))}</p></div>`:''}
 ${sec('over','Overdue',`<button class="btn sm" data-td="allover" type="button">${esc(tr('Move all to today'))}</button>`)}${sec('tod','Today')}${sec('tom','Tomorrow')}${sec('week','This week')}${sec('later','Later')}
@@ -1264,7 +1335,7 @@ let SKIP=new Set(),FOCUSID=null;const T={sec:600,total:600,run:false,iv:null,id:
 function nextTasks(){const out=[];const walk=(arr,anc)=>{for(const it of arr){if(it.done||!it.text)continue;if((it.kids||[]).some(k=>!k.done))walk(it.kids,anc.concat(it));else out.push({it,anc})}};walk(curList().items,[]);return out}
 function drawTimer(){const tt=$('#tt'),rg=$('#rg'),go=$('#tgo');if(!tt)return;tt.textContent=mmss(T.sec);pxRingSet(rg,T.total?T.sec/T.total:0);rg.style.color=T.brk?'var(--ok)':'';go.textContent=tr(T.run?'Pause':(T.sec<T.total&&T.sec>0?'Resume':'Start'));const bl=$('#tlab');if(bl)bl.textContent=T.brk?tr('Break'):'';const ab=$('#after');if(ab)ab.hidden=!T.ended}
 function stopTimer(){clearInterval(T.iv);T.iv=null;T.run=false;drawTimer()}
-function startTimer(){wakeAudio();T.ended=false;if(T.sec<=0)T.sec=T.total;T.run=true;clearInterval(T.iv);T.iv=setInterval(()=>{T.sec--;if(T.sec<=0){T.sec=0;stopTimer();chime();T.ended=true;if(T.brk){T.brk=false;toast(tr('Break’s over. Back to it, gently.'))}else toast(tr('Time’s up. Done, more time, or a break?'))}drawTimer()},1000);drawTimer()}
+function startTimer(){wakeAudio();T.ended=false;if(T.sec<=0)T.sec=T.total;T.run=true;T.end=Date.now()+T.sec*1000;clearInterval(T.iv);T.iv=setInterval(()=>{T.sec=Math.max(0,Math.ceil((T.end-Date.now()-50)/1000));if(T.sec<=0){T.sec=0;stopTimer();chime();T.ended=true;if(T.brk){T.brk=false;toast(tr('Break’s over. Back to it, gently.'))}else toast(tr('Time’s up. Done, more time, or a break?'))}drawTimer()},1000);drawTimer()}
 const PRAISE=['Nice. One down.','Done. That counts.','Momentum. Keep it gentle.','One less thing to carry.','Look at that, progress.'];
 function renderFocus(){
  const fl=$('#flists'),fc=$('#fc');if(!fc)return;
@@ -1281,7 +1352,7 @@ ${anc.length?`<p class="crumb" data-nt>${anc.map(a=>esc(a.text)).join(' › ')}<
 ${it.note?`<p class="note" data-nt>${esc(it.note)}</p>`:''}
 <div class="row" style="margin-top:18px"><button class="btn pri" data-f="done" type="button">${ico('check')}${esc(tr('Done'))}</button><button class="btn" data-f="break" type="button">${ico('wand')}${esc(tr('Too big? Break it down'))}</button><button class="btn ghost" data-f="skip" type="button">${esc(tr('Skip for now'))}</button><button class="btn ghost" data-say="fsay" type="button">${ico('speak')}${esc(tr('Read aloud'))}</button></div>
 </div><div class="timer"><div class="ring">${pxRingSVG('rg')}<div style="display:grid;justify-items:center;position:relative"><b id="tt" role="timer" aria-live="off"></b><span class="hint" id="tlab"></span></div></div>
-<div class="row center"><button class="btn sm" data-f="minus" type="button" aria-label="${esc(tr('Five minutes less'))}">−5</button><button class="btn sm dk" data-f="tgo" id="tgo" type="button">${esc(tr('Start'))}</button><button class="btn sm" data-f="plus" type="button" aria-label="${esc(tr('Five minutes more'))}">+5</button></div>
+<div class="row center"><button class="btn sm" data-f="minus" type="button" aria-label="−5 · ${esc(tr('Five minutes less'))}">−5</button><button class="btn sm dk" data-f="tgo" id="tgo" type="button">${esc(tr('Start'))}</button><button class="btn sm" data-f="plus" type="button" aria-label="+5 · ${esc(tr('Five minutes more'))}">+5</button></div>
 <div class="row center" id="after" hidden><button class="btn sm" data-f="brk" type="button">${esc(tr('5-minute break'))}</button></div>
 <button class="btn sm ghost" data-f="reset" type="button">${esc(tr('Reset timer'))}</button></div></div>
 <div class="next"><span class="lab">${esc(tr('Background sound'))}</span>${CH('noise',[tr('Off'),tr('Brown noise'),tr('Soft rain'),tr('White noise')],NZ?{brown:tr('Brown noise'),pink:tr('Soft rain'),white:tr('White noise')}[NZ.kind]:tr('Off'))}</div>
@@ -1295,7 +1366,7 @@ bind(m){renderFocus();
   const nb=e.target.closest('[data-chips="noise"] button');if(nb){const o=nb.dataset.o;noise(o===tr('Brown noise')?'brown':o===tr('Soft rain')?'pink':o===tr('White noise')?'white':null);return}
   const b=e.target.closest('[data-f]');if(!b)return;const a=b.dataset.f;
   if(a==='tgo'){if(CIN)return;if(T.run)stopTimer();else if(T.sec===T.total&&T.sec>0&&!T.brk&&!QUIET())countIn();else startTimer();return}
-  if(a==='minus'||a==='plus'){const d=a==='plus'?300:-300;T.sec=Math.max(0,T.sec+d);T.total=Math.max(60,T.total+d,T.sec);T.ended=false;drawTimer();return}
+  if(a==='minus'||a==='plus'){const d=a==='plus'?300:-300;T.sec=Math.max(0,T.sec+d);T.end=Date.now()+T.sec*1000;T.total=Math.max(60,T.total+d,T.sec);T.ended=false;drawTimer();return}
   if(a==='reset'){stopTimer();T.brk=false;const Lc0=locate(T.id);T.total=T.sec=((Lc0&&num(Lc0.it.est))||10)*60;T.ended=false;drawTimer();return}
   if(a==='brk'){T.brk=true;T.total=T.sec=300;startTimer();return}
   const Lc=locate(T.id);if(!Lc)return;
@@ -1311,8 +1382,8 @@ function renderWins(){
  const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);const s=d.getTime(),e=s+864e5;days.push({d,n:S.log.filter(w=>w.t>=s&&w.t<e).length})}
  const mx=Math.max(1,...days.map(x=>x.n)),wk=days.slice(7).reduce((a,x)=>a+x.n,0),st=streak();
  el.innerHTML=`<div class="res"><div class="card"><div class="stats"><div><p>${esc(tr('Done today'))}</p><b class="huge">${tw.length}</b></div><div><p>${esc(tr('Last 7 days'))}</p><b class="huge">${wk}</b></div><div><p>${esc(tr('Days in a row'))}</p><b class="huge">${st}</b></div></div></div>
-<div class="card col"><h3>${esc(tr('The last two weeks'))}</h3><div class="bars" role="img" aria-label="${esc(days.map(x=>x.d.toLocaleDateString(loc(),{weekday:'short',day:'numeric'})+': '+x.n).join(', '))}">${days.map((x,i)=>`<div class="${i===13?'td':''}"><i style="height:${x.n/mx*100}%"></i><span>${esc(x.d.toLocaleDateString(loc(),{weekday:'narrow'}))}</span></div>`).join('')}</div></div>
-<div class="card col"><h3>${esc(tr('Today’s wins'))}</h3>${tw.length?`<ul class="wins" data-nt>${tw.map(w=>`<li><span>${w.e?esc(w.e)+' ':''}${esc(w.x)}</span><time>${new Date(w.t).toLocaleTimeString(loc(),{hour:'numeric',minute:'2-digit'})}</time></li>`).join('')}</ul>`:`<p class="hint">${esc(tr('Nothing yet today, and that’s okay. Getting out of bed counts. Add it below.'))}</p>`}</div></div>`;
+<div class="card col"><h3 aria-level="2">${esc(tr('The last two weeks'))}</h3><div class="bars" role="img" aria-label="${esc(days.map(x=>x.d.toLocaleDateString(loc(),{weekday:'short',day:'numeric'})+': '+x.n).join(', '))}">${days.map((x,i)=>`<div class="${i===13?'td':''}"><i style="height:${x.n/mx*100}%"></i><span>${esc(x.d.toLocaleDateString(loc(),{weekday:'narrow'}))}</span></div>`).join('')}</div></div>
+<div class="card col"><h3 aria-level="2">${esc(tr('Today’s wins'))}</h3>${tw.length?`<ul class="wins" data-nt>${tw.map(w=>`<li><span>${w.e?esc(w.e)+' ':''}${esc(w.x)}</span><time>${new Date(w.t).toLocaleTimeString(loc(),{hour:'numeric',minute:'2-digit'})}</time></li>`).join('')}</ul>`:`<p class="hint">${esc(tr('Nothing yet today, and that’s okay. Getting out of bed counts. Add it below.'))}</p>`}</div></div>`;
 }
 T_.wins={name:'Wins',short:'Proof you did things',icon:'wins',
 html:()=>`${H('Wins','Everything you’ve finished, so the progress stays visible on the days it doesn’t feel like it.')}
@@ -1330,9 +1401,9 @@ bind(){
  const show=(o,i)=>{const O=$('#out');O.hidden=false;CLIP.set('ufirst',o.first);CLIP.set('uadd',{text:i.text,kids:[{text:o.first,min:2}]});
   O.innerHTML=`<div class="res"><div class="card col"><span class="lab">${esc(tr('Your two-minute start'))}</span><p class="big">${esc(o.first)}</p><div class="row"><button class="btn pri" id="u2" type="button">${ico('clock')}${esc(tr('Start a 2-minute timer'))}</button><button class="btn sm" data-addlist="uadd" type="button">${ico('plus')}${esc(tr('Add to my list'))}</button><button class="btn sm ghost" data-say="ufirst" type="button">${ico('speak')}${esc(tr('Read aloud'))}</button></div></div>
 ${o.why?`<div class="note">${esc(o.why)}</div>`:''}
-<div class="opt">${(o.tricks||[]).map(t=>`<div class="card col"><h3>${esc(t.name)}</h3><p>${esc(t.how)}</p></div>`).join('')}</div>
+<div class="opt">${(o.tricks||[]).map(t=>`<div class="card col"><h3 aria-level="2">${esc(t.name)}</h3><p>${esc(t.how)}</p></div>`).join('')}</div>
 ${o.permission?`<p class="kind">${esc(o.permission)}</p>`:''}${o.reward?`<p><b>${esc(tr('Afterwards:'))}</b> ${esc(o.reward)}</p>`:''}</div>`;
-  const u=$('#u2');const lab=u.innerHTML;u.onclick=()=>{if(u._iv){clearInterval(u._iv);u._iv=null;u.innerHTML=lab;return}wakeAudio();let s=120;const up=()=>u.textContent=`${mmss(s)} · ${tr('tap to stop')}`;up();u._iv=setInterval(()=>{s--;if(s<=0){clearInterval(u._iv);u._iv=null;chime();u.textContent=tr('Two minutes done. Keep going?');return}up()},1000)}};
+  const u=$('#u2');const lab=u.innerHTML;u.onclick=()=>{if(u._iv){clearInterval(u._iv);u._iv=null;u.innerHTML=lab;return}wakeAudio();const t1=Date.now()+120e3;let s=120;const up=()=>u.textContent=`${mmss(s)} · ${tr('tap to stop')}`;up();u._iv=setInterval(()=>{s=Math.max(0,Math.ceil((t1-Date.now()-50)/1000));if(s<=0){clearInterval(u._iv);u._iv=null;chime();u.textContent=tr('Two minutes done. Keep going?');return}up()},1000)}};
  const fill=i=>{$('#uin').value=i.text;setChip('uwhy',i.why||[])};
  $('#go').onclick=e=>{const text=$('#uin').value.trim();if(!text)return need('#uin',tr('Write what you’re stuck on first.'));const why=getChip('uwhy');const i={text,why,label:text};
   run(e.currentTarget,$('#out'),async()=>{const o=await ai(`${base()}
@@ -1350,8 +1421,8 @@ html:()=>`${H('Brain dump','Pour out everything on your mind, in any order. It g
 bind(){
  const show=o=>{const O=$('#out');O.hidden=false;DUMP={};let k=0;const W={now:tr('Now'),soon:tr('Soon'),later:tr('Later')};
   O.innerHTML=`<div class="res">${o.first?`<div class="note"><b>${esc(tr('Start with:'))}</b> ${esc(o.first)}</div>`:''}
-${(o.groups||[]).map(g=>`<div class="card col"><h3>${esc(g.name)}</h3><ul class="picks">${(g.items||[]).filter(x=>x&&x.text).map(it=>{const id='dp'+(k++);DUMP[id]=it;const w=W[it.when]?it.when:'later';return `<li><label><input type="checkbox" checked data-dp="${id}"><span>${it.emoji?esc(it.emoji)+' ':''}${esc(it.text)}</span><span class="badge w-${w}">${esc(W[w])}</span>${it.min?`<span class="est">${fmt(it.min)}</span>`:''}</label></li>`}).join('')}</ul></div>`).join('')}
-${(o.parked||[]).length?`<div class="card col"><h3>${esc(tr('Parked: thoughts, not tasks'))}</h3><ul>${lis(o.parked)}</ul><p class="hint">${esc(tr('Written down, so you don’t have to keep holding them.'))}</p></div>`:''}
+${(o.groups||[]).map(g=>`<div class="card col"><h3 aria-level="2">${esc(g.name)}</h3><ul class="picks">${(g.items||[]).filter(x=>x&&x.text).map(it=>{const id='dp'+(k++);DUMP[id]=it;const w=W[it.when]?it.when:'later';return `<li><label><input type="checkbox" checked data-dp="${id}"><span>${it.emoji?esc(it.emoji)+' ':''}${esc(it.text)}</span><span class="badge w-${w}">${esc(W[w])}</span>${it.min?`<span class="est">${fmt(it.min)}</span>`:''}</label></li>`}).join('')}</ul></div>`).join('')}
+${(o.parked||[]).length?`<div class="card col"><h3 aria-level="2">${esc(tr('Parked: thoughts, not tasks'))}</h3><ul>${lis(o.parked)}</ul><p class="hint">${esc(tr('Written down, so you don’t have to keep holding them.'))}</p></div>`:''}
 <div class="card row"><label class="lab" for="dtarget">${esc(tr('Add ticked items to'))}</label><select id="dtarget" style="width:auto;flex:1 1 12em">${S.lists.map(l=>`<option value="${l.id}"${l.id===S.active?' selected':''}>${esc(l.name)}</option>`).join('')}<option value="new">${esc(tr('A new list'))}</option></select><button class="btn pri" id="dadd" type="button">${ico('plus')}${esc(tr('Add to list'))}</button></div></div>`;
   $('#dadd').onclick=()=>{const picks=$$('[data-dp]:checked').map(c=>DUMP[c.dataset.dp]);if(!picks.length)return toast(tr('Tick at least one item.'));pushUndo();let id=$('#dtarget').value;
    if(id==='new'){const l={id:uid(),name:trf('Brain dump {d}',{d:new Date().toLocaleDateString(loc(),{month:'short',day:'numeric'})}),items:[]};S.lists.push(l);id=l.id}
@@ -1379,7 +1450,7 @@ bind(){
  const show=o=>{const O=$('#out');O.hidden=false;const bl=(o.blocks||[]).filter(b=>b&&b.what);
   CLIP.set('plan',bl.map(b=>`${b.start}–${b.end}  ${b.what}`).join('\n'));
   O.innerHTML=`<div class="res"><div class="card col"><ol class="sched">${bl.map(b=>`<li class="${b.kind==='task'?'':'soft'}"><time>${esc(fmtTime(b.start))}</time><div><b>${esc(b.what)}</b><span class="hint"> ${esc(trf('until {t}',{t:fmtTime(b.end)}))}${b.kind==='break'?' · '+esc(tr('break')):b.kind==='buffer'?' · '+esc(tr('buffer')):''}</span></div></li>`).join('')}</ol>${ACTS('plan')}</div>
-${(o.later||[]).length?`<div class="card col"><h3>${esc(tr('Doesn’t fit today, and that’s fine'))}</h3><ul>${lis(o.later)}</ul></div>`:''}${o.note?`<div class="note">${esc(o.note)}</div>`:''}</div>`};
+${(o.later||[]).length?`<div class="card col"><h3 aria-level="2">${esc(tr('Doesn’t fit today, and that’s fine'))}</h3><ul>${lis(o.later)}</ul></div>`:''}${o.note?`<div class="note">${esc(o.note)}</div>`:''}</div>`};
  const fill=i=>{$('#pin').value=i.text;$('#pstart').value=i.start;setChip('phrs',i.hrs);setChip('pen',i.en)};
  $('#go').onclick=e=>{const text=$('#pin').value.trim();if(!text)return need('#pin',tr('Add at least one task.'));const i={text,start:$('#pstart').value||'09:00',hrs:getChip('phrs')||'3 hours',en:getChip('pen')||'Medium',label:text.split('\n')[0]};
   run(e.currentTarget,$('#out'),async()=>{const o=await ai(`${base()}
@@ -1399,8 +1470,8 @@ bind(){
  const show=(o,i)=>{const O=$('#out');O.hidden=false;const lo=num(o.low),hi=Math.max(num(o.high),num(o.likely),1),li=num(o.likely),sc=hi*1.12;const parts=(o.parts||[]).filter(p=>p&&p.text),mx=Math.max(1,...parts.map(p=>num(p.min)));
   CLIP.set('eadd',{text:i.text,min:li,kids:parts});
   O.innerHTML=`<div class="res"><div class="card col"><span class="lab">${esc(tr('Realistically'))}</span><p class="huge">${fmt(li)}</p><div class="range" aria-hidden="true"><span class="rb" style="left:${lo/sc*100}%;width:${Math.max(2,(hi-lo)/sc*100)}%"></span><span class="rl" style="left:${li/sc*100}%"></span></div><p class="hint">${esc(trf('About {a} on a smooth day, up to {b} if things drag.',{a:fmt(lo),b:fmt(hi)}))}</p></div>
-<div class="card col"><h3>${esc(tr('Where the time goes'))}</h3>${parts.map(p=>`<div class="meter long"><b>${esc(p.text)}</b><span class="bar"><i style="width:${num(p.min)/mx*100}%"></i></span><span>${fmt(p.min)}</span></div>`).join('')}</div>
-${(o.forget||[]).length?`<div class="card col"><h3>${esc(tr('Easy to forget'))}</h3><ul>${lis(o.forget)}</ul></div>`:''}
+<div class="card col"><h3 aria-level="2">${esc(tr('Where the time goes'))}</h3>${parts.map(p=>`<div class="meter long"><b>${esc(p.text)}</b><span class="bar"><i style="width:${num(p.min)/mx*100}%"></i></span><span>${fmt(p.min)}</span></div>`).join('')}</div>
+${(o.forget||[]).length?`<div class="card col"><h3 aria-level="2">${esc(tr('Easy to forget'))}</h3><ul>${lis(o.forget)}</ul></div>`:''}
 ${o.tip?`<div class="note"><b>${esc(tr('Tip:'))}</b> ${esc(o.tip)}</div>`:''}<div class="row"><button class="btn" data-addlist="eadd" type="button">${ico('plus')}${esc(tr('Add to my list with steps'))}</button></div></div>`};
  const fill=i=>{$('#ein').value=i.text;setSeg('epad',i.n)};
  $('#go').onclick=e=>{const text=$('#ein').value.trim();if(!text)return need('#ein',tr('Say what you’re about to do first.'));const n=getSeg('epad');const i={text,n,label:text};
@@ -1442,10 +1513,10 @@ bind(){
  const show=(o,i)=>{const O=$('#out');O.hidden=false;const got=i.mode!==JM[1];const w=['none','low','some','high'].includes(o.worry)?o.worry:'low';
   const wl={none:'Nothing to worry about',low:'Little to worry about',some:'Worth a careful reply',high:'Take this seriously'}[w];CLIP.set('jorig',i.text);
   O.innerHTML=`<div class="res"><div class="card col"><span class="badge b-${w}">${esc(tr(wl))}</span><p class="big">${esc(o.gist)}</p>${o.worryWhy?`<p class="hint">${esc(o.worryWhy)}</p>`:''}</div>
-<div class="card col"><h3>${esc(tr('Tone'))}</h3>${(o.tones||[]).slice(0,6).map(x=>`<div class="meter"><b>${esc(x.name)}</b><span class="bar"><i style="width:${clamp(x.v)}%"></i></span><span>${clamp(x.v)}</span></div>`).join('')}</div>
-<div class="card col"><h3>${esc(tr(got?'What they probably want':'What it asks of the reader'))}</h3><p>${esc(o.intent)}</p>${(o.readings||[]).length?`<h3>${esc(tr('Could also be read as'))}</h3><ul>${lis(o.readings)}</ul>`:''}</div>
+<div class="card col"><h3 aria-level="2">${esc(tr('Tone'))}</h3>${(o.tones||[]).slice(0,6).map(x=>`<div class="meter"><b>${esc(x.name)}</b><span class="bar"><i style="width:${clamp(x.v)}%"></i></span><span>${clamp(x.v)}</span></div>`).join('')}</div>
+<div class="card col"><h3 aria-level="2">${esc(tr(got?'What they probably want':'What it asks of the reader'))}</h3><p>${esc(o.intent)}</p>${(o.readings||[]).length?`<h3 aria-level="2">${esc(tr('Could also be read as'))}</h3><ul>${lis(o.readings)}</ul>`:''}</div>
 ${got&&(o.replies||[]).length?`<h2 style="font-size:22px">${esc(tr('Ways to reply'))}</h2>${o.replies.map((r,k)=>{const key='rep'+k;CLIP.set(key,r.text);return `<div class="card col"><span class="badge">${esc(r.label)}</span><p class="said">${esc(r.text)}</p>${ACTS(key,`<button class="btn sm ghost" data-shift="${key}" type="button">${ico('tone')}${esc(tr('Adjust the tone'))}</button>`)}</div>`}).join('')}`:''}
-${!got&&(o.tweaks||[]).length?`<div class="card col"><h3>${esc(tr('To land better'))}</h3><ul>${lis(o.tweaks)}</ul><div class="row"><button class="btn sm" data-shift="jorig" type="button">${ico('tone')}${esc(tr('Rewrite it in Tone shifter'))}</button></div></div>`:''}</div>`};
+${!got&&(o.tweaks||[]).length?`<div class="card col"><h3 aria-level="2">${esc(tr('To land better'))}</h3><ul>${lis(o.tweaks)}</ul><div class="row"><button class="btn sm" data-shift="jorig" type="button">${ico('tone')}${esc(tr('Rewrite it in Tone shifter'))}</button></div></div>`:''}</div>`};
  const fill=i=>{$('#jin').value=i.text;setChip('jmode',i.mode)};
  $('#go').onclick=e=>{const text=$('#jin').value.trim();if(!text)return need('#jin',tr('Paste a message first.'));const mode=getChip('jmode')||JM[0];const i={text,mode,label:text};const got=mode!==JM[1];
   run(e.currentTarget,$('#out'),async()=>{const o=await ai(`${base()}
@@ -1466,11 +1537,11 @@ html:()=>`${H('Scripts','For calls and conversations you’ve been putting off. 
 bind(){
  const show=o=>{const O=$('#out');O.hidden=false;const turns=(o.turns||[]).filter(t=>t&&(t.they||t.you));
   CLIP.set('script',[o.opening&&tr('You')+': '+o.opening,...turns.flatMap(t=>[tr('They')+': '+t.they,tr('You')+': '+t.you]),o.close&&tr('You')+': '+o.close,o.stuck&&tr('If you freeze:')+' '+o.stuck].filter(Boolean).join('\n'));
-  O.innerHTML=`<div class="res">${(o.prep||[]).length?`<div class="card col"><h3>${esc(tr('Have ready'))}</h3><ul>${lis(o.prep)}</ul></div>`:''}
-<div class="card col"><h3>${esc(tr('Open with'))}</h3><p class="line you"><span class="who">${esc(tr('You'))}</span>${esc(o.opening)}</p>
-${(o.points||[]).length?`<h3>${esc(tr('Make sure you say'))}</h3><ul>${lis(o.points)}</ul>`:''}
-${turns.length?`<h3>${esc(tr('How it might go'))}</h3>${turns.map(t=>`<p class="line"><span class="who">${esc(tr('They might say'))}</span>${esc(t.they)}</p><p class="line you"><span class="who">${esc(tr('You'))}</span>${esc(t.you)}</p>`).join('')}`:''}
-${o.close?`<h3>${esc(tr('Wrap up'))}</h3><p class="line you"><span class="who">${esc(tr('You'))}</span>${esc(o.close)}</p>`:''}</div>
+  O.innerHTML=`<div class="res">${(o.prep||[]).length?`<div class="card col"><h3 aria-level="2">${esc(tr('Have ready'))}</h3><ul>${lis(o.prep)}</ul></div>`:''}
+<div class="card col"><h3 aria-level="2">${esc(tr('Open with'))}</h3><p class="line you"><span class="who">${esc(tr('You'))}</span>${esc(o.opening)}</p>
+${(o.points||[]).length?`<h3 aria-level="2">${esc(tr('Make sure you say'))}</h3><ul>${lis(o.points)}</ul>`:''}
+${turns.length?`<h3 aria-level="2">${esc(tr('How it might go'))}</h3>${turns.map(t=>`<p class="line"><span class="who">${esc(tr('They might say'))}</span>${esc(t.they)}</p><p class="line you"><span class="who">${esc(tr('You'))}</span>${esc(t.you)}</p>`).join('')}`:''}
+${o.close?`<h3 aria-level="2">${esc(tr('Wrap up'))}</h3><p class="line you"><span class="who">${esc(tr('You'))}</span>${esc(o.close)}</p>`:''}</div>
 ${o.stuck?`<div class="note"><b>${esc(tr('If you freeze:'))}</b> “${esc(o.stuck)}”</div>`:''}
 <div class="row"><button class="btn sm" data-clip="script" type="button">${ico('copy')}${esc(tr('Copy script'))}</button><button class="btn sm pri needtts" id="prac" type="button">${ico('speak')}${esc(tr('Practise out loud'))}</button></div></div>`;
   const p=$('#prac');p.onclick=()=>{if(!TTS)return;if(sayBtn===p){try{TTS.stop()}catch(e){}return}const Lx=[{text:o.opening,voice:'buttery'},...turns.flatMap(t=>[{text:t.they,voice:'airy'},{text:t.you,voice:'buttery'}]),{text:o.close,voice:'buttery'}].filter(l=>l.text).map(l=>({text:String(l.text).slice(0,1500),voice:l.voice}));say(Lx,p)}};
@@ -1525,11 +1596,11 @@ html:()=>`${H('Decide','Lay out a choice you’re going round in circles on. You
 bind(){
  const show=o=>{const O=$('#out');O.hidden=false;const op=(o.options||[]).filter(x=>x&&x.name);CLIP.set('dnext',{text:o.next});
   O.innerHTML=`<div class="res"><p class="big">${esc(o.question)}</p>
-<div class="opt">${op.map(x=>`<div class="card col${x.name===o.leaning?' lean':''}">${x.name===o.leaning?`<span class="badge">${esc(tr('Best fit'))}</span>`:''}<h3>${esc(x.name)}</h3><div class="meter"><b>${esc(tr('Fit for you'))}</b><span class="bar"><i style="width:${clamp(x.fit)}%"></i></span><span>${clamp(x.fit)}</span></div><div class="pc"><div><span class="lab ok">${esc(tr('For'))}</span><ul>${lis(x.pros)}</ul></div><div><span class="lab bad">${esc(tr('Against'))}</span><ul>${lis(x.cons)}</ul></div></div></div>`).join('')}</div>
+<div class="opt">${op.map(x=>`<div class="card col${x.name===o.leaning?' lean':''}">${x.name===o.leaning?`<span class="badge">${esc(tr('Best fit'))}</span>`:''}<h3 aria-level="2">${esc(x.name)}</h3><div class="meter"><b>${esc(tr('Fit for you'))}</b><span class="bar"><i style="width:${clamp(x.fit)}%"></i></span><span>${clamp(x.fit)}</span></div><div class="pc"><div><span class="lab ok">${esc(tr('For'))}</span><ul>${lis(x.pros)}</ul></div><div><span class="lab bad">${esc(tr('Against'))}</span><ul>${lis(x.cons)}</ul></div></div></div>`).join('')}</div>
 ${o.why?`<div class="note">${o.leaning?`<b>${esc(trf('Leaning: {o}.',{o:o.leaning}))}</b> `:''}${esc(o.why)}</div>`:''}
-${(o.ask||[]).length?`<div class="card col"><h3>${esc(tr('Ask yourself'))}</h3><ul>${lis(o.ask)}</ul></div>`:''}
-<div class="card col"><h3>${esc(tr('Coin check'))}</h3><p class="hint">${esc(tr('Flip a coin between the options and notice your gut reaction. Relief or disappointment is useful information.'))}</p><div class="row"><button class="btn" id="coin" type="button">${esc(tr('Flip the coin'))}</button><span id="coinr" class="big" aria-live="polite" data-nt></span></div></div>
-${o.next?`<div class="card col"><h3>${esc(tr('One small next step'))}</h3><p>${esc(o.next)}</p><div class="row"><button class="btn sm" data-addlist="dnext" type="button">${ico('plus')}${esc(tr('Add to my list'))}</button></div></div>`:''}</div>`;
+${(o.ask||[]).length?`<div class="card col"><h3 aria-level="2">${esc(tr('Ask yourself'))}</h3><ul>${lis(o.ask)}</ul></div>`:''}
+<div class="card col"><h3 aria-level="2">${esc(tr('Coin check'))}</h3><p class="hint">${esc(tr('Flip a coin between the options and notice your gut reaction. Relief or disappointment is useful information.'))}</p><div class="row"><button class="btn" id="coin" type="button">${esc(tr('Flip the coin'))}</button><span id="coinr" class="big" aria-live="polite" data-nt></span></div></div>
+${o.next?`<div class="card col"><h3 aria-level="2">${esc(tr('One small next step'))}</h3><p>${esc(o.next)}</p><div class="row"><button class="btn sm" data-addlist="dnext" type="button">${ico('plus')}${esc(tr('Add to my list'))}</button></div></div>`:''}</div>`;
   $('#coin').onclick=()=>{const r=$('#coinr');r.textContent='…';setTimeout(()=>{const n=op[Math.floor(Math.random()*op.length)];r.textContent=n?n.name:''},500)}};
  const fill=i=>{$('#din2').value=i.text;$('#dmat').value=i.mat||''};
  $('#go').onclick=e=>{const text=$('#din2').value.trim();if(!text)return need('#din2',tr('Describe the decision first.'));const i={text,mat:$('#dmat').value.trim(),label:text};
@@ -1557,10 +1628,10 @@ bind(){
   CLIP.set('cshop',(o.ingredients||[]).filter(x=>x.have===false).map(x=>({text:`${x.item}${x.amount?' ('+x.amount+')':''}`})));
   const miss=(o.ingredients||[]).filter(x=>x.have===false).length;
   O.innerHTML=`<div class="res"><div class="card col"><h2 class="dish">${esc(o.title)}</h2><p class="hint">${o.minutes?fmt(o.minutes):''}${o.serves?' · '+esc(trf('serves {n}',{n:o.serves})):''}</p>${o.why?`<p>${esc(o.why)}</p>`:''}
-<div class="two"><div><h3>${esc(tr('Ingredients'))}</h3><ul class="ing">${(o.ingredients||[]).map(x=>`<li>${x.have===false?`<span class="badge b-some">${esc(tr('Need'))}</span> `:''}<b>${esc(x.amount||'')}</b> ${esc(x.item)}</li>`).join('')}</ul></div>
-<div><h3>${esc(tr('Steps'))}</h3><ol class="steps">${st.map(s=>`<li>${esc(s.text)}${s.min?` <span class="est">${fmt(s.min)}</span>`:''}</li>`).join('')}</ol></div></div>
+<div class="two"><div><h3 aria-level="2">${esc(tr('Ingredients'))}</h3><ul class="ing">${(o.ingredients||[]).map(x=>`<li>${x.have===false?`<span class="badge b-some">${esc(tr('Need'))}</span> `:''}<b>${esc(x.amount||'')}</b> ${esc(x.item)}</li>`).join('')}</ul></div>
+<div><h3 aria-level="2">${esc(tr('Steps'))}</h3><ol class="steps">${st.map(s=>`<li>${esc(s.text)}${s.min?` <span class="est">${fmt(s.min)}</span>`:''}</li>`).join('')}</ol></div></div>
 <div class="row"><button class="btn sm" data-clip="csteps" type="button">${ico('copy')}${esc(tr('Copy recipe'))}</button><button class="btn sm" data-say="csay" type="button">${ico('speak')}${esc(tr('Read steps aloud'))}</button><button class="btn sm" data-addlist="cadd" type="button">${ico('plus')}${esc(tr('Steps to my list'))}</button>${miss?`<button class="btn sm" data-addlist="cshop" type="button">${ico('plus')}${esc(tr('Missing items to my list'))}</button>`:''}<button class="btn sm ghost" id="again" type="button">${esc(tr('Another idea'))}</button></div></div>
-${(o.swaps||[]).length?`<div class="card col"><h3>${esc(tr('Swaps'))}</h3><ul>${lis(o.swaps)}</ul></div>`:''}${o.leftovers?`<div class="note"><b>${esc(tr('Leftovers:'))}</b> ${esc(o.leftovers)}</div>`:''}</div>`;
+${(o.swaps||[]).length?`<div class="card col"><h3 aria-level="2">${esc(tr('Swaps'))}</h3><ul>${lis(o.swaps)}</ul></div>`:''}${o.leftovers?`<div class="note"><b>${esc(tr('Leftovers:'))}</b> ${esc(o.leftovers)}</div>`:''}</div>`;
   AVOID.push(o.title);$('#again').onclick=()=>$('#go').click()};
  const fill=i=>{$('#cin').value=i.text;setChip('ctime',i.time);setChip('cen',i.en);$('#cdiet').value=i.diet||'';$('#cserv').value=i.serv||2};
  $('#cin').addEventListener('input',()=>{AVOID=[]});
@@ -1576,19 +1647,19 @@ Return only JSON: {"title":"…","minutes":25,"serves":${i.serv},"why":"one line
 T_.settings={name:'Settings',short:'Language, reading, your data',icon:'settings',
 html:()=>`${H('Settings','Make Pocketstone comfortable for you. Changes save straight away and follow you to other devices.')}
 <div class="res">
-<div class="card col"><h3>Language</h3><div class="row"><select id="slang" aria-label="Language" style="flex:1 1 14em"><option value="auto">Automatic (from your browser)</option>${LANGS.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join('')}<option value="other">Another language…</option></select><button class="btn sm ghost" id="slangauto" type="button">Back to automatic</button></div>
+<div class="card col"><h3 aria-level="2">Language</h3><div class="row"><select id="slang" aria-label="Language" style="flex:1 1 14em"><option value="auto">Automatic (from your browser)</option>${LANGS.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join('')}<option value="other">Another language…</option></select><button class="btn sm ghost" id="slangauto" type="button">Back to automatic</button></div><p class="hint">The first time you pick a language, the AI translates the buttons and labels. That uses some AI credits once, then it’s saved on this device.</p>
 <div class="row" id="sother" hidden><input type="text" id="slangx" placeholder="Type a language, like Welsh or Tagalog" autocomplete="off" style="flex:1 1 14em"><button class="btn" id="slangok" type="button">Use it</button></div>
 <p class="hint">Buttons and labels are translated by the AI the first time, then saved. The helpers already reply in the language you write in.</p></div>
-<div class="card col"><h3>Reading</h3>${SEG('tsize','Text size',['Small','Medium','Large','Extra large'],S.set.size)}
+<div class="card col"><h3 aria-level="2">Reading</h3>${SEG('tsize','Text size',['Small','Medium','Large','Extra large'],S.set.size)}
 <div class="f"><span class="lab">Font</span>${CH('font',['Geist','Atkinson Hyperlegible','Lexend','System font'],S.set.font)}</div>
 <div>${SW('space','Extra spacing','More room between letters, words and lines')}${SW('calm','Calm mode','Softer colours and no movement')}</div></div>
-<div class="card"><h3 style="margin-bottom:6px">Helpers</h3>${SW('emoji','Automatic emoji','Adds a fitting emoji to new tasks')}${SW('smart','Understand dates as I type','“Call the bank friday 3pm” gets a date and time')}${SW('remind','Reminders while Pocketstone is open','A sound and a message when a timed task is due')}${SW('sound','Sounds','Timer chimes and reminder sounds')}</div>
+<div class="card"><h3 style="margin-bottom:6px">Helpers</h3>${SW('emoji','Automatic emoji','Adds a fitting emoji to new tasks. Uses a little AI credit each time')}${SW('smart','Understand dates as I type','“Call the bank friday 3pm” gets a date and time')}${SW('remind','Reminders while Pocketstone is open','A sound and a message when a timed task is due')}${SW('sound','Sounds','Timer chimes and reminder sounds')}</div>
 ${HOSTED?`<div class="card col" id="acct"></div>`:''}
-<div class="card col"><h3>Your data</h3><p class="hint">Everything saves to your account automatically. These are for keeping your own copy or moving lists in.</p>
+<div class="card col"><h3 aria-level="2">Your data</h3><p class="hint">Everything saves to your account automatically. These are for keeping your own copy or moving lists in.</p>
 <div class="row"><button class="btn sm" id="sbak" type="button">${ico('down')}Download a backup</button><button class="btn sm" id="sbakc" type="button">${ico('copy')}Copy backup</button></div>
 <div class="f"><span class="lab">Import</span><p class="hint">A share code, a Markdown or plain checklist, or a Pocketstone backup.</p><textarea id="simp" rows="3" placeholder="Paste here…" data-nt></textarea><div class="row"><button class="btn sm pri" id="simpgo" type="button">Import</button><label class="btn sm" style="cursor:pointer">Choose a file<input type="file" id="sfile" accept=".json,.md,.txt,.csv" hidden></label></div><div id="simpout"></div></div>
 <div class="row"><button class="btn sm ghost" id="sreset" type="button">${ico('trash')}Reset everything</button></div></div>
-<div class="card col" id="keys"><h3>Keyboard shortcuts</h3><div class="kbd"><kbd>N</kbd><span>Add a new task</span><kbd>T</kbd><span>Today</span><kbd>F</kbd><span>Focus mode</span><kbd>/</kbd><span>Search your list</span><kbd>Ctrl Z</kbd><span>Undo on your list</span><kbd>Enter</kbd><span>Add the task; Ctrl Enter adds and breaks it down</span><kbd>Alt ↑ ↓</kbd><span>Move a task while editing it</span></div></div>
+<div class="card col" id="keys"><h3 aria-level="2">Keyboard shortcuts</h3><div class="kbd"><kbd>N</kbd><span>Add a new task</span><kbd>T</kbd><span>Today</span><kbd>F</kbd><span>Focus mode</span><kbd>/</kbd><span>Search your list</span><kbd>Ctrl Z</kbd><span>Undo on your list</span><kbd>Enter</kbd><span>Add the task; Ctrl Enter adds and breaks it down</span><kbd>Alt ↑ ↓</kbd><span>Move a task while editing it</span></div></div>
 </div>`,
 bind(m){
  const sel=$('#slang'),v=S.set.lang||'auto';if(v.startsWith('x:')){sel.value='other';$('#sother').hidden=false;$('#slangx').value=v.slice(2)}else sel.value=v;
@@ -1710,19 +1781,20 @@ let RZ=0;addEventListener('resize',()=>{clearTimeout(RZ);RZ=setTimeout(()=>{cons
 function countUp(root){if(QUIET())return;root.querySelectorAll('.stats .huge').forEach(el=>{const v=parseInt(el.textContent,10);if(!(v>1)||String(v)!==el.textContent.trim())return;let k=0;const n=Math.min(v,8),iv=setInterval(()=>{k++;el.textContent=Math.round(v*k/n);if(k>=n)clearInterval(iv)},60);el.textContent=0})}
 function gate(state,msg){
  if(!HOSTED)return;const g=$('#gate');if(!g)return;
- if(state==='open'){g.hidden=true;document.body.style.overflow='';return}
+ const back=$$('body>.skip,body>.rail,body>.colmain');if(state==='open'){g.hidden=true;document.body.style.overflow='';back.forEach(x=>{x.inert=false});return}
+ back.forEach(x=>{x.inert=true});
  g.hidden=false;document.body.style.overflow='hidden';
  if(state==='signin'&&g.querySelector('.land'))return;
  const who=AUTH.email?`<p class="hint">${esc(trf('Signed in as {e}',{e:AUTH.email}))} · <button class="linkbtn" data-g="out" type="button">${esc(tr('Sign out'))}</button></p>`:'';
  let h='';
- if(state==='loading'||state==='checking')h=`${BRAND}<div class="loader"><span class="peb"><i></i><i></i><i></i></span>${esc(tr(state==='checking'?'Confirming your payment…':'Opening Pocketstone…'))}</div>`;
+ if(state==='loading'||state==='checking')h=`${BRAND}<div class="loader" role="status"><span class="peb"><i></i><i></i><i></i></span>${esc(tr(state==='checking'?'Confirming your payment…':'Opening Pocketstone…'))}</div>`;
  else if(state==='setup')h=`${BRAND}<h1>${esc(tr('Opening soon'))}</h1><p>${esc(tr('Pocketstone is getting its finishing touches. Please check back shortly.'))}</p>`;
  else if(state==='error')h=`${BRAND}<h1>${esc(tr('Something went wrong'))}</h1><p>${esc(msg||tr('Pocketstone couldn’t load your account. Check your connection and try again.'))}</p><div class="gate-actions"><button class="btn pri" data-g="retry" type="button">${esc(tr('Try again'))}</button></div>${who}`;
  else if(state==='signin'){const ids=GROUPS.flatMap(g=>g.ids).filter(id=>id!=='settings'),d0=DEMO[0],FAQ=[['Do I need a card for the free trial?','No. Every plan starts with 7 days free. When the trial ends, you pick monthly, every 3 months or yearly, or you stop.'],['Can I cancel?','Yes, anytime, from the link in your Gumroad receipt. Subscriptions renew automatically until you cancel.'],['What are AI credits?','Every plan includes 300 a month, and most AI answers use 1 to 2. If you run out, you can buy 500 more for $25 or 2,000 for $79. Extra credits never expire.'],['Does it work without the AI?','Lists, Focus, the timer, Today and Wins use no AI and no credits. The AI helpers are the tools that break things down, rewrite or explain for you.'],['Where are my lists kept?','In your browser, on this device. Text you send to an AI helper goes to Google Gemini to get the answer.'],['Who is it for?','Anyone who freezes in front of a big job, including people with ADHD, autism, anxiety or depression. It has a calm mode with no motion, readable type and adjustable text size.']],
  pl=(n,p,per,save,li,best)=>`<div class="plan${best?' best':''}"><span class="ribbon">${esc(tr(best?'Best value · 7 days free':'7 days free'))}</span><h3>${esc(tr(n))}</h3><div class="price">${p}${save?`<span class="save">${esc(tr(save))}</span>`:''}</div><div class="per">${esc(tr(per))}</div><ul>${li.map(x=>`<li>${esc(tr(x))}</li>`).join('')}</ul><button class="btn${best?' pri':''}" data-g="up" type="button">${esc(tr('Start 7 days free'))}</button></div>`,
  SECS=[['how','How it works'],['tools','Tools'],['price','Pricing'],['faq','Questions']];
-h=`<header class="xnav" id="lnav">${BRAND}<nav aria-label="${esc(tr('On this page'))}">${SECS.map(x=>`<button type="button" data-go="${x[0]}">${esc(tr(x[1]))}</button>`).join('')}</nav>
-<span class="xa"><button class="xlink" data-g="in" type="button">( ${esc(tr('Sign in'))} )</button><button class="btn pri" data-g="up" type="button">${esc(tr('Start free'))}</button></span></header>
+h=`<div class="xnav" id="lnav">${BRAND}<nav aria-label="${esc(tr('On this page'))}">${SECS.map(x=>`<button type="button" data-go="${x[0]}">${esc(tr(x[1]))}</button>`).join('')}</nav>
+<span class="xa"><button class="xlink" data-g="in" type="button">( ${esc(tr('Sign in'))} )</button><button class="btn pri" data-g="up" type="button">${esc(tr('Start free'))}</button></span></div>
 <section class="xhero" id="top"><h1 class="hx"><span class="w1">${esc(tr('Too big?'))}</span> <span class="w2">${esc(tr('Make it'))}</span> <span class="w3">${esc(tr('small.'))}</span></h1>
 <p class="xtw" aria-hidden="true">{{ <span id="xtw" data-nt>${esc(tr(d0.t).toLowerCase())}</span><i class="caret"></i> }}</p>
 <p class="xcap">${esc(tr('A to-do list for when everything feels too big'))}</p>
@@ -1744,20 +1816,20 @@ h=`<header class="xnav" id="lnav">${BRAND}<nav aria-label="${esc(tr('On this pag
 <div class="plans">${pl('Monthly','$14.99','Billed every month','',['Renews every month','Cancel anytime'])}${pl('Every 3 months','$39.99','$13.33 a month, billed every 3 months','Save 11%',['$4.98 less than 3 monthly payments','Cancel anytime'])}${pl('Yearly','$149','$12.42 a month, billed yearly','Save 17%',['$30.88 less than 12 monthly payments','Cancel anytime'],1)}</div>
 <p class="hint">${esc(tr('Pay by debit or credit card, PayPal, Apple Pay or Google Pay. Secure checkout by Gumroad.'))}</p></section>
 <section class="xfaq" id="faq"><h2>${esc(tr('Before you ask…'))}</h2><ol>${FAQ.map((x,i)=>`<li><span class="n">${String(i+1).padStart(2,'0')}</span><h3>${esc(tr(x[0]))}</h3><p>${esc(tr(x[1]))}</p></li>`).join('')}</ol></section>
-<footer class="xfoot"><div class="f1">${BRAND}<p>${esc(tr('Small tools for when things feel too big.'))}</p><button class="xlink" data-g="in" type="button">( ${esc(tr('Sign in'))} )</button></div>
+<div class="xfoot"><div class="f1">${BRAND}<p>${esc(tr('Small tools for when things feel too big.'))}</p><button class="xlink" data-g="in" type="button">( ${esc(tr('Sign in'))} )</button></div>
 <div class="f2"><button class="xlink" type="button" data-go="top">[ ${esc(tr('Back to top'))} ]</button><ol>${SECS.map((x,i)=>`<li><button type="button" data-go="${x[0]}">${esc(tr(x[1]))}</button><i>${String(i+1).padStart(2,'0')}</i></li>`).join('')}</ol></div>
-<p class="f3">© 2026 Pocketstone</p><p class="xbig" aria-hidden="true">${esc(tr('One step at a time'))}</p></footer>`}
+<p class="f3">© 2026 Pocketstone${HOSTED?` · <a href="/privacy">${esc(tr('Privacy'))}</a>`:''}</p><p class="xbig" aria-hidden="true">${esc(tr('One step at a time'))}</p></div>`}
  else if(state==='paywall'){const tr0=!AUTH.trialUsed;h=`${BRAND}<h1>${esc(tr(AUTH.plan==='expired'?(AUTH.lastPlan==='trial'?'Your free trial has ended':'Your plan has ended'):'Choose your plan'))}</h1><p>${esc(tr('Every tool and all your lists, plus 300 AI credits every month. Most AI answers use 1 to 2 credits.'))}</p>
 ${tr0?`<div class="ptrial"><button class="btn pri" data-g="trial" type="button">${esc(tr('Start your 7-day free trial'))}</button><p class="hint">${esc(tr('No card needed. Every plan includes it. Pick a plan any time.'))}</p></div>`:''}
 <div class="plans">
-<div class="plan"><h3>${esc(tr('Monthly'))}</h3><div class="price">$14.99</div><div class="per">${esc(tr('Billed every month'))}</div><ul><li>${esc(tr('Everything in Pocketstone'))}</li><li>${esc(tr('300 AI credits a month'))}</li><li>${esc(tr('Cancel anytime'))}</li></ul><button class="btn" data-buy="month" type="button">${esc(tr('Choose monthly'))}</button></div>
-<div class="plan"><h3>${esc(tr('Every 3 months'))}</h3><div class="price">$39.99<span class="save">${esc(tr('Save 11%'))}</span></div><div class="per">${esc(tr('$13.33 a month, billed every 3 months'))}</div><ul><li>${esc(tr('Everything in Pocketstone'))}</li><li>${esc(tr('300 AI credits a month'))}</li><li>${esc(tr('$4.98 less than 3 monthly payments'))}</li></ul><button class="btn" data-buy="quarter" type="button">${esc(tr('Choose 3 months'))}</button></div>
-<div class="plan best"><span class="ribbon">${esc(tr('Best value'))}</span><h3>${esc(tr('Yearly'))}</h3><div class="price">$149<span class="save">${esc(tr('Save 17%'))}</span></div><div class="per">${esc(tr('$12.42 a month, billed yearly'))}</div><ul><li>${esc(tr('Everything in Pocketstone'))}</li><li>${esc(tr('300 AI credits a month'))}</li><li>${esc(tr('$30.88 less than 12 monthly payments'))}</li></ul><button class="btn pri" data-buy="year" type="button">${esc(tr('Choose yearly'))}</button></div>
+<div class="plan"><h3 aria-level="2">${esc(tr('Monthly'))}</h3><div class="price">$14.99</div><div class="per">${esc(tr('Billed every month'))}</div><ul><li>${esc(tr('Everything in Pocketstone'))}</li><li>${esc(tr('300 AI credits a month'))}</li><li>${esc(tr('Cancel anytime'))}</li></ul><button class="btn" data-buy="month" type="button">${esc(tr('Choose monthly'))}</button></div>
+<div class="plan"><h3 aria-level="2">${esc(tr('Every 3 months'))}</h3><div class="price">$39.99<span class="save">${esc(tr('Save 11%'))}</span></div><div class="per">${esc(tr('$13.33 a month, billed every 3 months'))}</div><ul><li>${esc(tr('Everything in Pocketstone'))}</li><li>${esc(tr('300 AI credits a month'))}</li><li>${esc(tr('$4.98 less than 3 monthly payments'))}</li></ul><button class="btn" data-buy="quarter" type="button">${esc(tr('Choose 3 months'))}</button></div>
+<div class="plan best"><span class="ribbon">${esc(tr('Best value'))}</span><h3 aria-level="2">${esc(tr('Yearly'))}</h3><div class="price">$149<span class="save">${esc(tr('Save 17%'))}</span></div><div class="per">${esc(tr('$12.42 a month, billed yearly'))}</div><ul><li>${esc(tr('Everything in Pocketstone'))}</li><li>${esc(tr('300 AI credits a month'))}</li><li>${esc(tr('$30.88 less than 12 monthly payments'))}</li></ul><button class="btn pri" data-buy="year" type="button">${esc(tr('Choose yearly'))}</button></div>
 </div><p class="hint">${esc(tr('Pay by debit or credit card, PayPal, Apple Pay or Google Pay. Secure checkout by Gumroad. Subscriptions renew automatically and you can cancel anytime.'))}</p><p class="hint"><button class="linkbtn" data-g="link" type="button">${esc(tr('Already paid? Link your purchase'))}</button></p>${who}`}
- else if(state==='credits'){const c=AUTH.credits||{};h=`${BRAND}<div class="pay"><h2>${esc(tr('Add AI credits'))}</h2><p>${esc(c.left>0?trf('You have {n} AI credits left.',{n:fmtC(c.left)}):tr('You’ve used all your AI credits for now.'))} ${c.monthly?esc(trf('Your {m} monthly credits refill on {d}.',{m:c.monthly,d:new Date((c.resets||0)*1000).toLocaleDateString(loc(),{month:'long',day:'numeric',timeZone:'UTC'})})):''}</p><p>${esc(tr('Extra credits never expire and are used after your monthly credits run out. Most AI answers use 1 to 2 credits.'))}</p>
-<div class="plans">${Object.entries(PACKS).map(([k,p])=>`<div class="plan${k==='p2000'?' best':''}">${k==='p2000'?`<span class="ribbon">${esc(tr('Best value'))}</span>`:''}<h3>${esc(trf('{n} credits',{n:p.credits.toLocaleString(loc())}))}</h3><div class="price">$${p.usd}</div><div class="per">${esc(trf('{c}¢ a credit',{c:(p.usd/p.credits*100).toFixed(1)}))}</div><button class="btn${k==='p2000'?' pri':''}" data-pack="${k}" type="button">${esc(tr('Buy'))}</button></div>`).join('')}</div>
+ else if(state==='credits'){const c=AUTH.credits||{};h=`${BRAND}<div class="pay"><h2 aria-level="1">${esc(tr('Add AI credits'))}</h2><p>${esc(c.left>0?trf('You have {n} AI credits left.',{n:fmtC(c.left)}):tr('You’ve used all your AI credits for now.'))} ${c.monthly?esc(trf('Your {m} monthly credits refill on {d}.',{m:c.monthly,d:new Date((c.resets||0)*1000).toLocaleDateString(loc(),{month:'long',day:'numeric',timeZone:'UTC'})})):''}</p><p>${esc(tr('Extra credits never expire and are used after your monthly credits run out. Most AI answers use 1 to 2 credits.'))}</p>
+<div class="plans">${Object.entries(PACKS).map(([k,p])=>`<div class="plan${k==='p2000'?' best':''}">${k==='p2000'?`<span class="ribbon">${esc(tr('Best value'))}</span>`:''}<h3 aria-level="2">${esc(trf('{n} credits',{n:p.credits.toLocaleString(loc())}))}</h3><div class="price">$${p.usd}</div><div class="per">${esc(trf('{c}¢ a credit',{c:(p.usd/p.credits*100).toFixed(1)}))}</div><button class="btn${k==='p2000'?' pri':''}" data-pack="${k}" type="button">${esc(tr('Buy'))}</button></div>`).join('')}</div>
 <p class="hint">${esc(tr('Pay by debit or credit card, PayPal, Apple Pay or Google Pay. Secure checkout by Gumroad.'))}</p><button class="btn ghost" data-g="close" type="button" style="color:var(--ink);justify-self:start">${esc(tr('Back to Pocketstone'))}</button></div>${who}`}
- else if(state==='pay'){const v=msg||{};h=`${BRAND}<div class="pay"><h2>${esc(v.plan?trf('Finish paying for {p}',{p:tr(PLANLAB[v.plan])}):v.pack?trf('Finish buying {n} credits',{n:PACKS[v.pack].credits.toLocaleString(loc())}):tr('Link your purchase'))}</h2>
+ else if(state==='pay'){const v=msg||{};h=`${BRAND}<div class="pay"><h2 aria-level="1">${esc(v.plan?trf('Finish paying for {p}',{p:tr(PLANLAB[v.plan])}):v.pack?trf('Finish buying {n} credits',{n:PACKS[v.pack].credits.toLocaleString(loc())}):tr('Link your purchase'))}</h2>
 ${v.plan||v.pack?`<p>${esc(tr('Checkout opened in a new tab. Pay with the same email you use for Pocketstone and your account unlocks by itself within a minute.'))}</p><div class="payrow"><a class="btn pri" href="${esc(v.url)}" target="_blank" rel="noopener">${esc(tr('Open checkout again'))}</a><button class="btn" data-g="check" type="button">${esc(tr('I’ve paid, check now'))}</button></div><p class="hint" id="paystat" role="status"></p>`:''}
 <div class="f"><label class="lab" for="lkin">${esc(tr(v.plan||v.pack?'Paid with a different email? Paste the license key from your Gumroad receipt':'Paste the license key from your Gumroad receipt email'))}</label><input type="text" id="lkin" placeholder="A1B2C3D4-E5F60718-9ABCDEF0-1234ABCD" autocomplete="off" data-nt><button class="btn ${v.plan||v.pack?'':'pri'}" data-g="linkkey" type="button">${esc(tr('Link my purchase'))}</button><p class="hint" id="payerr" role="alert"></p></div>
 <button class="linkbtn" data-g="${v.pack||AUTH.ok?'close':'plans'}" type="button" style="color:var(--accd);justify-self:start">${esc(tr(v.pack||AUTH.ok?'Back to Pocketstone':'Back to plans'))}</button></div>${who}`}
@@ -1786,32 +1858,34 @@ function trialBar(){const b=$('#aibar');if(!b||!HOSTED)return;
 function loadScript(src,pk){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=true;s.crossOrigin='anonymous';s.setAttribute('data-clerk-publishable-key',pk);s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 async function initAuth(){
  if(!HOSTED)return;
- gate('loading');
- let cfg;try{cfg=await (await fetch('/api/config',{cache:'no-store'})).json()}catch(e){gate('error');return}
- CHECKOUT=cfg.checkout||{};if(cfg.packs)PACKS=cfg.packs;const pk=cfg.clerkPublishableKey;if(!pk||!cfg.ready||!cfg.ready.clerk){gate('setup');return}
+ // A first-time visitor sees the welcome page straight away while sign-in loads behind it.
+ let known=true;try{known=!!localStorage.getItem('pebble.owner')||!!localStorage.getItem('pebble.okUntil')}catch(e){}
+ const fresh=!known&&!/__clerk|sso-callback|__session/.test(location.href),fail=m=>{if(!$('#gate .land'))gate('error',m);else AUTH.late=1};
+ gate(fresh?'signin':'loading');
+ let cfg;try{cfg=await (await fetch('/api/config',{cache:'no-store'})).json()}catch(e){fail();return}
+ CHECKOUT=cfg.checkout||{};if(typeof giftLink==='function')giftLink();if(cfg.packs)PACKS=cfg.packs;const pk=cfg.clerkPublishableKey;if(!pk||!cfg.ready||!cfg.ready.clerk){gate('setup');return}
  try{const fapi=atob(pk.split('_')[2]).replace(/\$$/,'');
-  try{await loadScript(`https://${fapi}/npm/@clerk/ui@1/dist/ui.browser.js`,pk)}catch(e){await loadScript(`https://cdn.jsdelivr.net/npm/@clerk/ui@1/dist/ui.browser.js`,pk)}
-  try{await loadScript(`https://${fapi}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`,pk)}catch(e){await loadScript(`https://cdn.jsdelivr.net/npm/@clerk/clerk-js@6/dist/clerk.browser.js`,pk)}
-  AUTH.clerk=window.Clerk;if(!AUTH.clerk||!window.__internal_ClerkUICtor)throw new Error('Clerk did not load');await AUTH.clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor},appearance:{variables:{colorPrimary:'#CC2C21',colorForeground:'#0F372B',colorBackground:'#FAFAF5',borderRadius:'4px',fontFamily:'"Geist",system-ui,sans-serif'}}});
- }catch(e){console.error(e);gate('error',tr('Sign-in couldn’t load. Check your connection and try again.'));return}
+  const get=f=>loadScript(`https://${fapi}/npm/${f}`,pk).catch(()=>loadScript(`https://cdn.jsdelivr.net/npm/${f}`,pk));
+  await Promise.all([get('@clerk/ui@1/dist/ui.browser.js'),get('@clerk/clerk-js@6/dist/clerk.browser.js')]);
+  const ck=window.Clerk;if(!ck||!window.__internal_ClerkUICtor)throw new Error('Clerk did not load');await ck.load({ui:{ClerkUI:window.__internal_ClerkUICtor},appearance:{variables:{colorPrimary:'#CC2C21',colorForeground:'#0F372B',colorBackground:'#FAFAF5',borderRadius:'4px',fontFamily:'"Geist",system-ui,sans-serif'}}});AUTH.clerk=ck;
+ }catch(e){console.error(e);fail(tr('Sign-in couldn’t load. Check your connection and try again.'));return}
  AUTH.clerk.addListener(()=>refreshAuth(false));
  refreshAuth(true);
 }
 function renderAcct(){
  const el=$('#acct');if(!el)return;
- if(!AUTH.email){el.innerHTML=`<h3>${esc(tr('Account'))}</h3><p class="hint">${esc(tr('Not signed in.'))}</p>`;return}
+ if(!AUTH.email){el.innerHTML=`<h3 aria-level="2">${esc(tr('Account'))}</h3><p class="hint">${esc(tr('Not signed in.'))}</p>`;return}
  const until=AUTH.until?new Date(AUTH.until*1000).toLocaleDateString(loc(),{year:'numeric',month:'long',day:'numeric'}):'';
- el.innerHTML=`<h3>${esc(tr('Account'))}</h3><p data-nt>${esc(AUTH.email)}</p>${AUTH.credits?`<p><b>${esc(tr('AI credits'))}:</b> ${AUTH.credits.unlimited?esc(tr('unlimited')):esc(trf('{n} left',{n:fmtC(AUTH.credits.left)}))+(AUTH.credits.monthly?' · '+esc(trf('{u} of {m} monthly used',{u:fmtC(AUTH.credits.usedMonth),m:AUTH.credits.monthly})):'')+(AUTH.credits.extra?' · '+esc(trf('{x} extra',{x:fmtC(AUTH.credits.extra)})):'')}</p>`:''}<p><b>${esc(tr('Plan'))}:</b> ${esc(tr(PLANLAB[AUTH.plan]||AUTH.plan||''))}${until?' · '+esc(trf('access until {d}',{d:until})):''}${['month','quarter','year'].includes(AUTH.plan)?' · '+esc(tr(AUTH.cancelled?'cancelled, ends at period end':'renews automatically')):''}</p><div class="row">${AUTH.ok&&AUTH.plan!=='owner'&&AUTH.plan!=='life'?`<button class="btn sm" data-g="plans" type="button">${esc(tr(AUTH.plan==='trial'?'Choose a plan':'Change plan'))}</button>`:''}${!AUTH.ok?`<button class="btn sm pri" data-g="plans" type="button">${esc(tr('See plans'))}</button>`:''}${['month','quarter','year'].includes(AUTH.plan)?`<a class="btn sm" href="https://app.gumroad.com/library" target="_blank" rel="noopener">${esc(tr('Manage or cancel'))}</a>`:''}${AUTH.ok&&AUTH.plan!=='owner'?`<button class="btn sm pri" data-g="credits" type="button">${esc(tr('Add AI credits'))}</button>`:''}${AUTH.plan!=='owner'?`<button class="btn sm" data-g="link" type="button">${esc(tr('Link a purchase'))}</button>`:''}<button class="btn sm ghost" data-g="out" type="button">${esc(tr('Sign out'))}</button></div>`;
+ el.innerHTML=`<h3 aria-level="2">${esc(tr('Account'))}</h3><p data-nt>${esc(AUTH.email)}</p>${AUTH.credits?`<p><b>${esc(tr('AI credits'))}:</b> ${AUTH.credits.unlimited?esc(tr('unlimited')):esc(trf('{n} left',{n:fmtC(AUTH.credits.left)}))+(AUTH.credits.monthly?' · '+esc(trf('{u} of {m} monthly used',{u:fmtC(AUTH.credits.usedMonth),m:AUTH.credits.monthly})):'')+(AUTH.credits.extra?' · '+esc(trf('{x} extra',{x:fmtC(AUTH.credits.extra)})):'')}</p>`:''}<p><b>${esc(tr('Plan'))}:</b> ${esc(tr(PLANLAB[AUTH.plan]||AUTH.plan||''))}${until?' · '+esc(trf('access until {d}',{d:until})):''}${['month','quarter','year'].includes(AUTH.plan)?' · '+esc(tr(AUTH.cancelled?'cancelled, ends at period end':'renews automatically')):''}</p><div class="row">${AUTH.ok&&AUTH.plan!=='owner'&&AUTH.plan!=='life'?`<button class="btn sm" data-g="plans" type="button">${esc(tr(AUTH.plan==='trial'?'Choose a plan':'Change plan'))}</button>`:''}${!AUTH.ok?`<button class="btn sm pri" data-g="plans" type="button">${esc(tr('See plans'))}</button>`:''}${['month','quarter','year'].includes(AUTH.plan)?`<a class="btn sm" href="https://app.gumroad.com/library" target="_blank" rel="noopener">${esc(tr('Manage or cancel'))}</a>`:''}${AUTH.ok&&AUTH.plan!=='owner'?`<button class="btn sm pri" data-g="credits" type="button">${esc(tr('Add AI credits'))}</button>`:''}${AUTH.plan!=='owner'?`<button class="btn sm" data-g="link" type="button">${esc(tr('Link a purchase'))}</button>`:''}<button class="btn sm ghost" data-g="out" type="button">${esc(tr('Sign out'))}</button></div>`;
 }
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-g],[data-buy],[data-pack]');if(!b||!HOSTED)return;
  const a=b.dataset.g;
- if(a==='in'){AUTH.clerk&&AUTH.clerk.openSignIn({});return}
- if(a==='up'){AUTH.clerk&&AUTH.clerk.openSignUp({});return}
- if(a==='out'){if(AUTH.clerk){await AUTH.clerk.signOut();AUTH.uid=null;AUTH.email='';gate('signin');renderAcct()}return}
+ if(a==='in'||a==='up'){if(!AUTH.clerk){const was=b.innerHTML;b.disabled=true;b.textContent=tr('Opening…');for(let i=0;i<60&&!AUTH.clerk&&!AUTH.late;i++)await new Promise(r=>setTimeout(r,200));b.disabled=false;b.innerHTML=was;if(!AUTH.clerk){toast(tr('Sign-in couldn’t load. Check your connection, then refresh the page.'));return}}
+  if(AUTH.clerk.user){refreshAuth(true);return}a==='in'?AUTH.clerk.openSignIn({}):AUTH.clerk.openSignUp({});return}
+ if(a==='out'){await signOutAll();return}
  if(a==='retry'){refreshAuth(true);return}
  if(a==='plans'){gate('paywall');return}
- if(a==='trial'){b.disabled=true;b.textContent=tr('Starting your trial…');const{r,j}=await api('/api/trial',{method:'POST',body:'{}'});if(r.ok){toast(tr('Your 7-day free trial has started. Enjoy Pocketstone.'));refreshAuth(true)}else{toast(j.error||tr('Couldn’t start your trial.'));refreshAuth(true)}return}
  if(a==='link'){PAYING=null;gate('pay',{});return}
  if(a==='credits'){gate('credits');return}
  if(a==='close'){clearInterval(PAYPOLL);if(AUTH.ok)gate('open');else gate('paywall');return}
@@ -1843,6 +1917,7 @@ function route(){
 function refresh(){if(VIEW==='todo'){renderTabs();renderTree()}else if(VIEW==='focus')renderFocus();else if(VIEW==='today')renderToday();else if(VIEW==='wins')renderWins()}
 
 /* ---------- global events ---------- */
+$('#skip').onclick=e=>{e.preventDefault();const h=$('#vt');if(h)h.focus()};
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.mic){mic(b);return}
@@ -1857,6 +1932,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.addlist){addToList(CLIP.get(b.dataset.addlist));return}
 });
 document.addEventListener('keydown',e=>{
+ if(HOSTED&&!$('#gate').hidden)return;
  const t=e.target,typing=t.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(t.tagName);
  if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&VIEW==='todo'){if(typing)return;e.preventDefault();undo();return}
  if(typing||e.metaKey||e.ctrlKey||e.altKey)return;

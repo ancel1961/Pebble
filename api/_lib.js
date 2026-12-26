@@ -12,7 +12,7 @@ export const PLANS = {
   gift: { name: 'Gift year', usd: 149, env: 'GIFT', legacy: true, days: 365 },
 };
 export const SELLING = Object.keys(PLANS).filter(k => !PLANS[k].legacy);
-// Every new account gets one free 7-day trial, no card needed.
+// The 3-month and yearly plans start with a 7-day trial in Gumroad's checkout. This length is kept for older in-app trials.
 export const TRIAL_DAYS = 7;
 // Gumroad product ids and checkout links for each plan, set in Vercel.
 export const product = k => String(process.env['GUMROAD_' + PLANS[k].env + '_ID'] || '').trim();
@@ -62,7 +62,8 @@ export async function charge(userId, plan, cost) {
   ai.used = Math.round((ai.used + fromMonth) * 100) / 100;
   ai.bonusUsed = Math.round((Number(ai.bonusUsed || 0) + (cost - fromMonth)) * 100) / 100;
   ai.total = Math.round((Number(ai.total || 0) + cost) * 100) / 100;
-  await saveMeta(userId, { ...u.meta, pebble: { ...m, ai } });
+  // Clerk merges what we send into what it has, so send only the part that changed.
+  await saveMeta(userId, { pebble: { ai } });
   return balance(plan, { ...m, ai });
 }
 // Adds a credit pack's credits once per license key.
@@ -127,7 +128,8 @@ export async function saveMeta(id, meta) {
 export async function gumroadVerify(productId, key, increment) {
   const r = await fetch('https://api.gumroad.com/v2/licenses/verify', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ product_id: productId, license_key: key, increment_uses_count: increment ? 'true' : 'false' }).toString() });
   let j = {}; try { j = await r.json(); } catch {}
-  if (r.status >= 500) throw new Error('gumroad ' + r.status);
+  // 404 means "no such key for this product". Anything else that isn't OK means Gumroad couldn't answer, which must never end someone's plan.
+  if (!r.ok && r.status !== 404) throw new Error('gumroad ' + r.status);
   return j && j.success ? { purchase: j.purchase || {}, uses: j.uses || 0 } : null;
 }
 // A purchase gives access unless it was refunded or disputed, or (for memberships) has ended or failed to renew.
@@ -138,16 +140,24 @@ export function purchaseActive(plan, p) {
 }
 // When a membership next renews, worked out from the first sale date and how often it bills.
 const STEP = { monthly: 1, quarterly: 3, biannually: 6, yearly: 12, every_two_years: 24 };
+// Adds months without spilling over: Jan 31 + 1 month is Feb 28, not Mar 3.
+export function addMonths(d, n) {
+  const x = new Date(d), day = x.getUTCDate();
+  x.setUTCDate(1); x.setUTCMonth(x.getUTCMonth() + n);
+  x.setUTCDate(Math.min(day, new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, 0)).getUTCDate()));
+  return x;
+}
+// Always returns both fields, so switching plans never leaves an old renewal date behind.
 export function renewInfo(p) {
-  if (!p || !p.subscription_id) return {};
+  if (!p || !p.subscription_id) return { subId: '', renewAt: 0 };
   const months = STEP[String(p.recurrence || '').toLowerCase()];
   let renewAt = 0;
   const trialEnd = Date.parse(p.free_trial_ends_at || p.subscription_free_trial_ends_at || '');
   if (trialEnd && trialEnd > Date.now() && !p.subscription_cancelled_at && !p.subscription_ended_at) return { subId: String(p.subscription_id), renewAt: Math.floor(trialEnd / 1000) };
   const start = Date.parse((trialEnd && trialEnd <= Date.now() ? p.free_trial_ends_at || p.subscription_free_trial_ends_at : '') || p.sale_timestamp || p.created_at || '');
   if (months && start && !p.subscription_cancelled_at && !p.subscription_ended_at) {
-    const d = new Date(start), nowMs = Date.now();
-    for (let i = 0; i < 600 && d.getTime() <= nowMs; i++) d.setUTCMonth(d.getUTCMonth() + months);
+    let d = new Date(start); const nowMs = Date.now();
+    for (let i = 1; i < 600 && d.getTime() <= nowMs; i++) d = addMonths(start, i * months);
     renewAt = Math.floor(d.getTime() / 1000);
   }
   return { subId: String(p.subscription_id), renewAt };
@@ -176,7 +186,7 @@ export async function access(userId) {
         active = !!(v && purchaseActive(lic.plan, v.purchase));
         cancelled = !!(v && v.purchase.subscription_cancelled_at);
         Object.assign(lic, v ? renewInfo(v.purchase) : {});
-        await saveMeta(u.id, { ...u.meta, pebble: { ...m, license: { ...lic, active, cancelled, checkedAt: now } } });
+        await saveMeta(u.id, { pebble: { license: { ...lic, active, cancelled, checkedAt: now } } });
       } catch (e) { console.error('gumroad check failed', String(e)); }
     }
     if (active && lic.plan === 'gift' && now > (lic.linkedAt || now) + 365 * 86400) active = false;

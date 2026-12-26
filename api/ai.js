@@ -76,7 +76,7 @@ export default async function handler(req, res) {
 
   let b = req.body;
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = null; } }
-  const messages = Array.isArray(b && b.messages) ? b.messages.slice(-24) : null;
+  const messages = Array.isArray(b && b.messages) ? b.messages.filter(m => m && typeof m === 'object' && m.content).slice(-24) : null;
   if (!messages || !messages.length) { res.status(400).json({ error: 'Nothing to send.' }); return; }
   if (messages.reduce((n, m) => n + String(m.content || '').length, 0) > MAX_CHARS) { res.status(413).json({ error: 'That’s too long. Try a shorter text.' }); return; }
   const json = !!b.json, stream = !!b.stream, tier = b.tier === 'quick' ? 'quick' : 'default';

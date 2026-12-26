@@ -36,13 +36,14 @@ async function readBody(request) {
 
 // Runs a Node/Vercel-style handler and turns what it writes into a Response.
 // The Response is returned as soon as the handler starts writing, so streamed AI answers stream.
-function run(handler, req) {
+function run(handler, req, ctx) {
   return new Promise(resolve => {
     let status = 200, sent = false, ended = false;
-    const headers = new Headers();
+    const headers = new Headers({ 'x-content-type-options': 'nosniff' });
     const { readable, writable } = new TransformStream();
     const writer = writable.getWriter();
     const enc = new TextEncoder();
+    writer.closed.catch(() => {}); // the visitor may close the page mid-answer
     const commit = () => { if (!sent) { sent = true; res.headersSent = true; resolve(new Response(readable, { status, headers })); } };
     const res = {
       headersSent: false,
@@ -50,28 +51,29 @@ function run(handler, req) {
       setHeader(k, v) { if (!sent) headers.set(k, String(v)); return res; },
       getHeader(k) { return headers.get(k); },
       json(obj) { if (!headers.has('content-type')) headers.set('content-type', 'application/json; charset=utf-8'); res.end(JSON.stringify(obj)); return res; },
-      write(chunk) { commit(); writer.write(typeof chunk === 'string' ? enc.encode(chunk) : chunk); return true; },
+      write(chunk) { commit(); writer.write(typeof chunk === 'string' ? enc.encode(chunk) : chunk).catch(() => {}); return true; },
       end(chunk) {
         if (ended) return res;
         ended = true;
         if (chunk !== undefined && chunk !== null) res.write(chunk); else commit();
-        writer.close();
+        writer.close().catch(() => {});
         return res;
       },
     };
-    Promise.resolve()
+    const work = Promise.resolve()
       .then(() => handler(req, res))
       .then(() => { if (!ended) res.end(); })
       .catch(e => {
         console.error('handler crashed', String(e && e.stack || e));
         if (!sent) { status = 500; headers.set('content-type', 'application/json; charset=utf-8'); res.end(JSON.stringify({ error: 'Something went wrong. Try again in a moment.' })); }
-        else if (!ended) { ended = true; writer.close(); }
+        else if (!ended) { ended = true; writer.close().catch(() => {}); }
       });
+    if (ctx) ctx.waitUntil(work); // finish (and count credits) even if the visitor leaves
   });
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '');
     const h2 = ROUTES2[path];
@@ -82,14 +84,15 @@ export default {
       catch (e) { console.error('route failed', path, String(e && e.stack || e)); return Response.json({ error: 'Something went wrong. Try again in a moment.' }, { status: 500 }); }
     }
     const handler = ROUTES[path];
-    if (!handler) return env.ASSETS.fetch(request);
+    if (!handler) return path.startsWith('/api') ? Response.json({ error: 'Not found.' }, { status: 404 }) : env.ASSETS.fetch(request);
     loadEnv(env);
     const h = {};
     request.headers.forEach((v, k) => { h[k] = v; });
     h.host = url.host;
-    if (!h['x-forwarded-for'] && h['cf-connecting-ip']) h['x-forwarded-for'] = h['cf-connecting-ip'];
+    // Cloudflare sets cf-connecting-ip itself; x-forwarded-for can be faked by the visitor.
+    if (h['cf-connecting-ip']) h['x-forwarded-for'] = h['cf-connecting-ip'];
     const req = { method: request.method, url: url.pathname + url.search, headers: h, query: Object.fromEntries(url.searchParams), body: await readBody(request) };
-    return run(handler, req);
+    return run(handler, req, ctx);
   },
   async scheduled(event, env, ctx) {
     loadEnv(env);

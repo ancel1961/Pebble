@@ -12,8 +12,17 @@ export async function makeVapid() {
   return { jwk, pub: b64u(pub) };
 }
 
-async function vapidHeader(endpoint, vapid, subject) {
-  const aud = new URL(endpoint).origin;
+// One signature per push service is reused for up to an hour. Signing is the slow part, and Cloudflare's free plan allows 10 ms of work per run.
+const HEADERS = new Map();
+function vapidHeader(endpoint, vapid, subject) {
+  const aud = new URL(endpoint).origin, key = vapid.pub + aud, hit = HEADERS.get(key);
+  if (hit && hit.until > Date.now()) return hit.value;
+  const value = signHeader(aud, vapid, subject);
+  value.catch(() => HEADERS.delete(key));
+  HEADERS.set(key, { value, until: Date.now() + 3600e3 });
+  return value;
+}
+async function signHeader(aud, vapid, subject) {
   const h = b64u(enc.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
   const p = b64u(enc.encode(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: subject })));
   const key = await crypto.subtle.importKey('jwk', vapid.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
