@@ -29,20 +29,24 @@ rep("['Where are my lists kept?','In your browser, on this device. Text you send
 # Trial: 7 days free, card taken at Gumroad checkout, plan starts automatically after.
 # The welcome page shows prices and savings only; the full trial terms sit at the bottom of the plan screen, right before checkout.
 rep("['Do I need a card for the free trial?','No. Every plan starts with 7 days free. When the trial ends, you pick monthly, every 3 months or yearly, or you stop.']",
-    "['How does the free trial work?','Every plan starts with 7 days free, with every tool and 300 AI credits. You’ll see all the details before you check out.']")
-rep("Free for 7 days, no card needed. Then $14.99 a month, or save up to 17% paying yearly.", "7 days free on every plan. Save up to 17% paying yearly.")
+    "['How does the free trial work?','The 3-month and yearly plans start with 7 days free, with every tool and 300 AI credits. The monthly plan starts right away, with no trial. You’ll see all the details before you check out.']")
+rep("Free for 7 days, no card needed. Then $14.99 a month, or save up to 17% paying yearly.", "7 days free on the 3-month and yearly plans. Save up to 17% paying yearly.")
 rep("${tr0?`<div class=\"ptrial\"><button class=\"btn pri\" data-g=\"trial\" type=\"button\">${esc(tr('Start your 7-day free trial'))}</button><p class=\"hint\">${esc(tr('No card needed. Every plan includes it. Pick a plan any time.'))}</p></div>`:''}", "")
 s = s.replace("pl('Monthly','$14.99','Billed every month'", "pl('Monthly','$14.99','The simple way'", 1)
 s = s.replace("pl('Every 3 months','$39.99','$13.33 a month, billed every 3 months'", "pl('Every 3 months','$39.99','$13.33 a month'", 1)
 s = s.replace("pl('Yearly','$149','$12.42 a month, billed yearly'", "pl('Yearly','$149','$12.42 a month'", 1)
-TERMS = "<p class=\"terms\">${esc(tr('Free trial terms: every plan starts with 7 days free, and a card is needed at checkout. When the 7 days end, your plan starts and your card is charged the price shown, then again each billing period (monthly, every 3 months or yearly) until you cancel. Cancel before the trial ends and you won’t be charged. You can cancel any time from Settings.'))}</p>"
+TERMS = "<p class=\"terms\">${esc(tr('Payment terms: a card is needed at checkout. Monthly has no free trial: your card is charged $14.99 today, then every month until you cancel. The 3-month and yearly plans start with 7 days free. When the 7 days end, your card is charged the price shown, then again every 3 months or every year until you cancel. Cancel before the 7 days end and you won’t be charged. You can cancel any time from Settings.'))}</p>"
 rep("Secure checkout by Gumroad. Subscriptions renew automatically and you can cancel anytime.'))}</p><p class=\"hint\"><button class=\"linkbtn\" data-g=\"link\" type=\"button\">${esc(tr('Already paid? Link your purchase'))}</button></p>${who}`}",
     "Secure checkout by Gumroad.'))}</p><p class=\"hint\"><button class=\"linkbtn\" data-g=\"link\" type=\"button\">${esc(tr('Already paid? Link your purchase'))}</button></p>${who}" + TERMS + "`}")
 
 rep("['Can I cancel?','Yes, anytime, from the link in your Gumroad receipt. Subscriptions renew automatically until you cancel.']", "['Can I cancel?','Yes, anytime, in one tap from Settings or from the link in your Gumroad receipt.']")
-for a in ['Choose monthly','Choose 3 months','Choose yearly']:
+for a in ['Choose 3 months','Choose yearly']:
     rep("esc(tr('%s'))}</button></div>" % a, "esc(tr('Start 7 days free'))}</button></div>")
 rep("['Renews every month','Cancel anytime']", "['Every tool included','Cancel anytime']")
+# Monthly has no free trial: only the 3-month and yearly cards say "7 days free"
+rep("Every plan has all {n} tools and 300 AI credits a month, and starts with 7 days free. Pay longer, pay less.", "Every plan has all {n} tools and 300 AI credits a month. The 3-month and yearly plans start with 7 days free.")
+rep('''<span class="ribbon">${esc(tr(best?'Best value · 7 days free':'7 days free'))}</span><h3>${esc(tr(n))}</h3><div class="price">${p}''', '''${save?`<span class="ribbon">${esc(tr(best?'Best value · 7 days free':'7 days free'))}</span>`:''}<h3>${esc(tr(n))}</h3><div class="price">${p}''')
+rep('''data-g="up" type="button">${esc(tr('Start 7 days free'))}</button></div>`,''', '''data-g="up" type="button">${esc(tr(save?'Start 7 days free':'Choose monthly'))}</button></div>`,''')
 # modules
 css = open('src/extra.css', encoding='utf-8').read()
 js = open('src/extra.js', encoding='utf-8').read()
